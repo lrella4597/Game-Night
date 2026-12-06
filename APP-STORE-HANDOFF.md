@@ -1,5 +1,8 @@
 # Handoff: get the Day of Deception iPhone app into TestFlight and the App Store
 
+> **Doing internal TestFlight only? Use `TESTFLIGHT-HANDOFF.md` instead.**
+> This doc is for the full App Store submission, which comes later.
+
 You're helping Luke publish an iPhone app. All the code is done and in the
 GitHub repo `lrella4597/Game-Night`. Your job is the account and dashboard
 work: Apple, Supabase, Netlify, Codemagic and App Store Connect.
@@ -124,7 +127,7 @@ join page signed in. If it fails, re-check step 2.2 and step 3.
 At <https://appstoreconnect.apple.com> → **Apps → + → New App**:
 
 - Platform: iOS. Name: Day of Deception. Language: English (U.S.).
-- Bundle ID: `com.gamenightapp.traitors`. SKU: `gamenight-ios-1`.
+- Bundle ID: `com.gamenightapp.traitors`. SKU: `dayofdeception-ios-1`.
 - User access: Full Access.
 
 **👤 LUKE:** if App Store Connect asks to accept agreements (Business →
