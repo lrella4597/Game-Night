@@ -7,7 +7,7 @@ import { Card, Emblem, Eyebrow, Icon, LoadingScreen, Screen, display } from "../
 interface DayPlayerRoleRevealProps {
   role: "traitor" | "faithful" | null;
   fellowDeceivers: { id: string; displayName: string }[];
-  /** A Traitor in a game where Traitors aren't told who each other are */
+  /** An Imposter in a game where Imposters aren't told who each other are */
   blind?: boolean;
   loading: boolean;
 }
@@ -59,12 +59,12 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, blind, load
         <h1
           className={`${display} mt-2 text-7xl leading-none ${isDeceiver ? "text-rose-300" : "text-emerald-300"}`}
         >
-          {isDeceiver ? "Traitor" : "Faithful"}
+          {isDeceiver ? "Imposter" : "Innocent"}
         </h1>
         <p className="mx-auto mt-5 max-w-xs text-[15px] leading-relaxed text-white/65">
           {isDeceiver
             ? "Your missions and murders are all under My secret once the day starts. Never leave it open."
-            : "Watch who does what the clues describe. Banish the Traitors at the Roundtable."}
+            : "Watch who does what the clues describe. Banish the Imposters at the Roundtable."}
         </p>
         <p className="mx-auto mt-4 max-w-xs text-[13px] leading-relaxed text-white/45">
           {isDeceiver
@@ -75,7 +75,7 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, blind, load
 
       {isDeceiver && fellowDeceivers.length > 0 && (
         <Card tone="deceiver" className="mt-10">
-          <Eyebrow className="!text-rose-300/70">Your fellow Traitors</Eyebrow>
+          <Eyebrow className="!text-rose-300/70">Your fellow Imposters</Eyebrow>
           <ul className="mt-3 space-y-2">
             {fellowDeceivers.map((t) => (
               <li key={t.id} className="flex items-center gap-2.5 text-[15px] text-white">
@@ -88,7 +88,7 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, blind, load
       )}
 
       {isDeceiver && blind && (
-        <p className="mt-10 text-center text-sm text-white/50">You don&apos;t know who the other Traitors are.</p>
+        <p className="mt-10 text-center text-sm text-white/50">You don&apos;t know who the other Imposters are.</p>
       )}
 
       {!isDeceiver && (

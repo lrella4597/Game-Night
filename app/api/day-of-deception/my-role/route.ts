@@ -37,7 +37,7 @@ export async function GET(req: Request) {
     } = { role: player.role };
 
     // If deceiver, also return fellow deceiver IDs + names
-    // Only when the host lets Traitors know each other
+    // Only when the host lets Imposters know each other
     const { data: session } = await db.from("traitors_day_sessions").select("*").eq("id", sessionId).single();
     if (player.role === "traitor" && session?.traitors_know_each_other !== false) {
       const { data: fellowDeceivers } = await db

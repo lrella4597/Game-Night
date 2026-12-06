@@ -38,7 +38,7 @@ export default function DayPlayerEnd({ endgameData, myRole, recapQuery }: DayPla
       <div className="pt-4 text-center">
         <Eyebrow>Game over</Eyebrow>
         <Title size="xl" className={`mt-3 ${loyalWin ? "text-emerald-200" : "text-rose-200"}`}>
-          {loyalWin ? "The Faithful win" : "The Traitors win"}
+          {loyalWin ? "The Innocents win" : "The Imposters win"}
         </Title>
         {myRole && (
           <Pill tone={iWon ? "gold" : "neutral"} className="mt-4">
@@ -48,7 +48,7 @@ export default function DayPlayerEnd({ endgameData, myRole, recapQuery }: DayPla
       </div>
 
       <Card tone="deceiver" className="mt-10">
-        <Eyebrow className="!text-rose-300/80">The Traitors</Eyebrow>
+        <Eyebrow className="!text-rose-300/80">The Imposters</Eyebrow>
         <ul className="mt-3 space-y-2.5">
           {deceivers.map((p) => (
             <li key={p.id} className="flex items-center justify-between text-[15px]">
@@ -65,7 +65,7 @@ export default function DayPlayerEnd({ endgameData, myRole, recapQuery }: DayPla
       </Card>
 
       <Card tone="loyal" className="mt-3">
-        <Eyebrow className="!text-emerald-300/80">The Faithful</Eyebrow>
+        <Eyebrow className="!text-emerald-300/80">The Innocents</Eyebrow>
         <ul className="mt-3 flex flex-wrap gap-2">
           {loyal.map((p) => (
             <li key={p.id} className="rounded-full bg-white/[0.06] px-3 py-1.5 text-sm text-white/80">

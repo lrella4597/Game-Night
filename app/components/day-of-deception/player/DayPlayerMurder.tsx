@@ -64,7 +64,7 @@ export function MurderNews({ victimName, isMe }: { victimName: string | null; is
     <Card className="mb-6 border-rose-400/20 p-4">
       <p className="text-[15px] text-white">
         <span className="mr-1">☠️</span>
-        <span className="font-semibold">{victimName}</span> was murdered by the Traitors.
+        <span className="font-semibold">{victimName}</span> was murdered by the Imposters.
       </p>
     </Card>
   );
@@ -76,7 +76,7 @@ export function OutBanner({ how }: { how: string | null }) {
   return (
     <Card tone="deceiver" className="mb-6 p-4">
       <p className="text-[15px] font-medium text-white">
-        {how === "murdered" ? "You were murdered by the Traitors." : "You were banished."}
+        {how === "murdered" ? "You were murdered by the Imposters." : "You were banished."}
       </p>
       <p className="mt-1 text-sm text-white/55">
         You&apos;re out, so you can&apos;t vote. Stick around and watch it play out. No hints to anyone still in.

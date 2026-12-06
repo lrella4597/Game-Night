@@ -1,7 +1,7 @@
 import type { EventPackItem, MissionPackItem } from "@/lib/chat/types";
 
 // Where the game is being played. The host picks one in the lobby and it
-// decides which missions and events the game uses, so Traitors are never
+// decides which missions and events the game uses, so Imposters are never
 // asked to do something the place makes impossible.
 //
 //   home:  everyone together with time to gather (the original lists)
@@ -126,7 +126,7 @@ export function settingPack(setting: GameSetting): { missions: MissionPackItem[]
 
 // ── Game mode ────────────────────────────────────────────────────────────────
 //   classic:   events through the day (the host runs them), missions between
-//   freestyle: no events. The game runs itself: Traitors get a mission every
+//   freestyle: no events. The game runs itself: Imposters get a mission every
 //              15 minutes, and the missions are the kind that look suspicious.
 // Saved inside context_summary so it needs no database change.
 export type GameMode = "classic" | "freestyle";
@@ -139,7 +139,7 @@ export function gameMode(session: { context_summary?: unknown } | null | undefin
 }
 
 // Work anywhere, take a minute, and look shifty to anyone paying attention.
-// Never about "fellow Traitors", so they also work when Traitors don't know
+// Never about "fellow Imposters", so they also work when Imposters don't know
 // each other.
 const FREESTYLE: M[] = [
   ["Whisper something in another player's ear, then both of you look at a third player", "sneaky"],
@@ -147,16 +147,16 @@ const FREESTYLE: M[] = [
   ["Ask another player, loud enough to be overheard, 'did you tell anyone?'", "conversational"],
   ["Look at your phone, look up at another player, look back down. Do it twice to the same player", "sneaky"],
   ["Tell two players, separately, that they're the only one you trust", "conversational"],
-  ["Accuse another player of being a Traitor to their face, then laugh it off", "social"],
+  ["Accuse another player of being an Imposter to their face, then laugh it off", "social"],
   ["Leave the group for two minutes without telling anyone where you're going", "sneaky"],
   ["Hand another player something small (a napkin, a coin, a bottle cap) and say 'keep this safe'", "sneaky"],
   ["Wink at another player while a third player is watching", "sneaky"],
-  ["Get another player to say the words 'I'm Faithful' out loud", "conversational"],
+  ["Get another player to say the words 'I'm Innocent' out loud", "conversational"],
   ["Stand right behind another player for a full minute without talking to them", "sneaky"],
   ["Start a rumour that another player was acting strange earlier. Get one player to repeat it", "conversational"],
   ["Type on your phone while watching another player, until they notice", "sneaky"],
   ["Get two players arguing about which of them is more suspicious", "social"],
-  ["Say 'that's exactly what a Traitor would say' in a conversation", "conversational"],
+  ["Say 'that's exactly what an Imposter would say' in a conversation", "conversational"],
   ["Ask another player who they're voting for, nod slowly, and walk away without answering back", "conversational"],
   ["Tap another player on the far shoulder so they look the wrong way, and deny it", "sneaky"],
   ["Say another player's name mid-conversation, stop, and say 'never mind'", "conversational"],

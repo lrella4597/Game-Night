@@ -18,7 +18,7 @@ interface SessionRow {
 }
 
 /**
- * Send one secret mission to a Traitor: picks the Traitor (the given one, or
+ * Send one secret mission to an Imposter: picks the Imposter (the given one, or
  * whoever has had the fewest missions), picks an unused mission from the
  * game's custom pack (or the built-in list), saves it and notifies them.
  * Used by the host's "Send mission" button and the automatic mission timer.
@@ -44,11 +44,11 @@ export async function sendMission(
       .select("*")
       .eq("session_id", sessionId)
       .eq("role", "traitor");
-    // Banished Traitors are out: no more missions
+    // Banished Imposters are out: no more missions
     const traitors = (rows || []).filter((t) => !t.eliminated);
-    if (traitors.length === 0) throw new Error("No Traitors found");
+    if (traitors.length === 0) throw new Error("No Imposters found");
 
-    // Spread missions evenly: pick among the Traitors with the fewest so far
+    // Spread missions evenly: pick among the Imposters with the fewest so far
     const counts = traitors.map((t) => ({
       id: t.id as string,
       n: existing.filter((m) => m.player_id === t.id).length,
@@ -59,10 +59,10 @@ export async function sendMission(
   }
 
   const excludeTexts = existing.map((m) => m.mission_text);
-  // Traitors who don't know each other can't do missions about each other
+  // Imposters who don't know each other can't do missions about each other
   if (session.traitors_know_each_other === false) {
     const { MISSION_TEMPLATES } = await import("@/lib/day-of-deception/missions");
-    excludeTexts.push(...MISSION_TEMPLATES.filter((m) => /fellow traitor/i.test(m.text)).map((m) => m.text));
+    excludeTexts.push(...MISSION_TEMPLATES.filter((m) => /fellow (traitor|imposter)/i.test(m.text)).map((m) => m.text));
   }
   let mission: { text: string; category: string };
   const freestyle = gameMode(session) === "freestyle";

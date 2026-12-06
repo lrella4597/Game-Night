@@ -65,7 +65,7 @@ const REWARDS: { value: Reward; label: string; blurb: string }[] = [
   {
     value: "truth",
     label: "Truth check",
-    blurb: "Each winner picks two players and learns if a Traitor is among them. Strong: save it for a big challenge.",
+    blurb: "Each winner picks two players and learns if an Imposter is among them. Strong: save it for a big challenge.",
   },
 ];
 
@@ -206,7 +206,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
             <Card className="p-4">
               <p className="text-[15px] font-medium text-white">Freestyle: the game runs itself</p>
               <p className="mt-1 text-sm text-white/55">
-                No events. Traitors get a new mission every 15 minutes, and everyone is called together by themselves
+                No events. Imposters get a new mission every 15 minutes, and everyone is called together by themselves
                 after each murder. Start the Roundtable when you want a vote.
               </p>
             </Card>
@@ -300,7 +300,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
             {state.murder.status === "open" ? (
               <>
                 <p className="mt-1 text-sm text-white/55">
-                  The Traitors have their method and are doing it in plain sight. You&apos;ll see here when it&apos;s done.
+                  The Imposters have their method and are doing it in plain sight. You&apos;ll see here when it&apos;s done.
                 </p>
                 <Button size="sm" variant="ghost" className="mt-2" disabled={b("mcancel")} onClick={() => run("mcancel", () => controls.hostAction("murder_cancel"))}>
                   Call it off this round
@@ -342,7 +342,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
             ) : (
               <>
                 <p className="mt-1 text-sm text-white/55">
-                  Open it whenever you like this round. The Traitors get a move to do to someone in plain sight, like
+                  Open it whenever you like this round. The Imposters get a move to do to someone in plain sight, like
                   tossing them an apple. After round 1 it opens by itself.
                 </p>
                 <Button size="sm" variant="danger" className="mt-3" disabled={b("mopen")} onClick={() => run("mopen", () => controls.hostAction("murder_open"))}>
@@ -485,16 +485,16 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
       )}
 
       {state.recruiting && (
-        <p className="text-xs text-white/45">The Traitors lost one and are recruiting. Nothing for you to do.</p>
+        <p className="text-xs text-white/45">The Imposters lost one and are recruiting. Nothing for you to do.</p>
       )}
 
       {state.reveal?.step === "role" && (
         <Card tone={state.reveal.accusedRole === "traitor" ? "deceiver" : "loyal"} className="p-4">
           <p className="text-[15px] font-medium text-white">
-            {state.reveal.accusedName} was {state.reveal.accusedRole === "traitor" ? "a Traitor" : "Faithful"}.
+            {state.reveal.accusedName} was {state.reveal.accusedRole === "traitor" ? "an Imposter" : "Innocent"}.
           </p>
           <p className="mt-1 text-sm text-white/55">
-            The game ends by itself if every Traitor is out, or the Traitors match the Faithful. With 4 or fewer left,
+            The game ends by itself if every Imposter is out, or the Imposters match the Innocents. With 4 or fewer left,
             the endgame vote starts instead. The next round&apos;s murder opens by itself.
           </p>
           <div className="mt-4 grid grid-cols-2 gap-2">
@@ -513,7 +513,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
       {state.phase === "end" && (
         <Card className="p-4">
           <p className="text-[15px] font-medium text-white">
-            {state.winner === "faithful" ? "The Faithful win." : "The Traitors win."}
+            {state.winner === "faithful" ? "The Innocents win." : "The Imposters win."}
           </p>
           {state.roles && (
             <ul className="mt-3 space-y-1 text-sm">
@@ -524,7 +524,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
                     {r.eliminated && <span className="text-white/35"> · {r.eliminated}</span>}
                   </span>
                   <span className={r.role === "traitor" ? "text-rose-300" : "text-emerald-300"}>
-                    {r.role === "traitor" ? "Traitor" : "Faithful"}
+                    {r.role === "traitor" ? "Imposter" : "Innocent"}
                   </span>
                 </li>
               ))}
@@ -537,7 +537,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
         <div className="pt-1 text-center">
           {confirm === "end" ? (
             <span className="text-xs text-white/50">
-              End now? Traitors win if any are left.{" "}
+              End now? Imposters win if any are left.{" "}
               <button className="text-rose-300" disabled={b("end")} onClick={() => run("end", () => controls.hostAction("end"))}>
                 End it
               </button>{" "}

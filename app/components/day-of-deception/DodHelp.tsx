@@ -15,7 +15,7 @@ interface IntroCard {
 }
 
 /**
- * "How to play" for Traitors: a small round button under the top bar.
+ * "How to play" for Imposters: a small round button under the top bar.
  *
  * The first time, it opens by itself as a short walkthrough: one idea per
  * card, so a new player can start without anyone explaining the game to

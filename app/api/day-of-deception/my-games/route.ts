@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { dataClient } from "@/lib/supabase/admin";
 
-// Recent Traitors games for the signed-in account, one row per game, saying
+// Recent Imposters games for the signed-in account, one row per game, saying
 // whether they host it, play in it, or both. Finished games stay listed for a
 // few days so the host can clear them out.
 const RECENT_DAYS = 7;

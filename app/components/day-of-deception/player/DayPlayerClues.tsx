@@ -41,7 +41,7 @@ const KIND_ICON: Record<string, IconName> = {
 
 function sourceLine(c: Clue): string {
   if (c.source === "event") return c.sourceLabel ? `Won in ${c.sourceLabel}. Only you got this.` : "Won in an event. Only you got this.";
-  if (c.source === "public") return `Everyone got this. ${c.sourceLabel ?? "A Traitor missed a mission"}.`;
+  if (c.source === "public") return `Everyone got this. ${c.sourceLabel ?? "An Imposter missed a mission"}.`;
   return "Tip to everyone after an event.";
 }
 

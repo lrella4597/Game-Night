@@ -8,7 +8,7 @@ import { randomMurderMethod } from "@/lib/day-of-deception/murderMethods";
 //   2. Breakfast: everyone checks in, then the victim is revealed
 //   3. The day: events, missions, clues
 //   4. Roundtable: vote, chalkboards, banish, the banished reveal themselves
-// After a Traitor is banished, the rest may recruit. With 4 or fewer left,
+// After an Imposter is banished, the rest may recruit. With 4 or fewer left,
 // the Roundtable ends in the endgame vote instead.
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -37,15 +37,15 @@ async function setState(db: Db, sessionId: string, patch: Row) {
 export async function finishGame(db: Db, sessionId: string, winner: "faithful" | "traitors", round?: number) {
   await setState(db, sessionId, { phase: "end", winner, roles_revealed: true, reveal_step: null, last_action: "game_ended" });
   await db.from("traitors_day_sessions").update({ status: "finished", finished_at: new Date().toISOString() }).eq("id", sessionId);
-  await logEvent(db, sessionId, winner === "faithful" ? "The Faithful won." : "The Traitors won.", round);
+  await logEvent(db, sessionId, winner === "faithful" ? "The Innocents won." : "The Imposters won.", round);
   await sendPushToSession(db, sessionId, {
-    title: winner === "faithful" ? "🛡️ The Faithful win" : "🗡️ The Traitors win",
+    title: winner === "faithful" ? "🛡️ The Innocents win" : "🗡️ The Imposters win",
     body: "Open the game to see who was who, and everything that happened.",
     tag: "end",
   }).catch(() => {});
 }
 
-/** The Traitors get a method and have the day to use it. One murder per round. */
+/** The Imposters get a method and have the day to use it. One murder per round. */
 export async function openMurder(db: Db, sessionId: string, gs: Row, players: Row[]): Promise<string | null> {
   const round = gs.round_number ?? 1;
   if (gs.murder_round === round) return "There's already been a murder this round";
@@ -104,11 +104,11 @@ export async function lastLogAt(db: Db, sessionId: string, mark: string): Promis
  */
 export async function callBreakfast(db: Db, session: Row, gs: Row, players: Row[]): Promise<string | null> {
   const sessionId = session.id as string;
-  if (gs.murder_status !== "chosen" || !gs.murder_victim_id) return "The Traitors haven't done it yet";
+  if (gs.murder_status !== "chosen" || !gs.murder_victim_id) return "The Imposters haven't done it yet";
   if (players.find((p) => p.id === gs.murder_victim_id)?.shield) {
-    // They won a shield after being got: the Traitors have to do it again
+    // They won a shield after being got: the Imposters have to do it again
     await setState(db, sessionId, { murder_status: "open", murder_victim_id: null, murder_by_id: null });
-    return "That player has the shield now. The Traitors have to get someone else";
+    return "That player has the shield now. The Imposters have to get someone else";
   }
   // Only one caller wins if the host and the timer both try
   const { data: claimed } = await db
@@ -142,14 +142,14 @@ export async function forceFinishBreakfast(db: Db, sessionId: string, gs: Row, p
 export async function completeMurder(db: Db, sessionId: string, gs: Row, players: Row[]) {
   const victim = players.find((p) => p.id === gs.murder_victim_id);
   if (!victim) return;
-  // Only possible when Traitors don't know each other: they went after one
+  // Only possible when Imposters don't know each other: they went after one
   // of their own. Nobody dies, and nobody is told why.
   if (victim.role === "traitor") {
     await setState(db, sessionId, { murder_status: "done", murder_victim_id: null, last_action: "murder_revealed" });
-    await logEvent(db, sessionId, `The Traitors went after ${victim.display_name}, one of their own. Nobody was murdered.`, gs.round_number);
+    await logEvent(db, sessionId, `The Imposters went after ${victim.display_name}, one of their own. Nobody was murdered.`, gs.round_number);
     await sendPushToSession(db, sessionId, {
       title: "☀️ Nobody was murdered",
-      body: "The Traitors' attempt failed. Everyone made it to breakfast.",
+      body: "The Imposters' attempt failed. Everyone made it to breakfast.",
       tag: "murder-revealed",
     }).catch(() => {});
     return;
@@ -166,7 +166,7 @@ export async function completeMurder(db: Db, sessionId: string, gs: Row, players
   await logEvent(db, sessionId, `${victim.display_name} was found murdered at breakfast.`, gs.round_number);
   await sendPushToSession(db, sessionId, {
     title: "☠️ There's been a murder",
-    body: `${victim.display_name} was murdered by the Traitors.`,
+    body: `${victim.display_name} was murdered by the Imposters.`,
     tag: "murder-revealed",
   }).catch(() => {});
 }
@@ -193,7 +193,7 @@ export async function maybeFinishBreakfast(db: Db, sessionId: string) {
 
 /**
  * After the banished player reveals their role: someone may have won. If not,
- * a lost Traitor opens recruitment, and either the endgame vote starts (few
+ * a lost Imposter opens recruitment, and either the endgame vote starts (few
  * left) or the next round does, with its murder.
  */
 export async function afterReveal(
@@ -213,7 +213,7 @@ export async function afterReveal(
   const banished = players.find((p) => p.id === gs.accused_player_id);
   const { traitors, faithful } = livingCounts(players);
 
-  // Lost a Traitor: the rest may recruit (once per game is plenty)
+  // Lost an Imposter: the rest may recruit (once per game is plenty)
   if (banished?.role === "traitor" && traitors > 0 && faithful > 1 && !gs.recruit_status) {
     await setState(db, sessionId, { recruit_status: "open", recruit_target_id: null });
     await Promise.allSettled(

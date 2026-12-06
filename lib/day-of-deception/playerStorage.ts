@@ -1,4 +1,4 @@
-// Player identity for Traitors.
+// Player identity for Imposters.
 //
 // Stored in localStorage (not sessionStorage) so a player stays in their game
 // after closing the tab, locking the phone, or reopening the home screen app.

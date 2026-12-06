@@ -92,7 +92,7 @@ export async function POST(req: Request) {
       })
       .eq("session_id", sessionId);
 
-    // The event's secret objective becomes a real mission for each Traitor, so
+    // The event's secret objective becomes a real mission for each Imposter, so
     // they can mark it done (it counts toward a double vote) or miss it like any other.
     if (event.deceiverSecretMission) {
       const { data: traitorRows } = await db

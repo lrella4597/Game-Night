@@ -136,7 +136,7 @@ export default function TraitorsDayLandingPage() {
           <span className="text-[#7C3AED]">Deception</span>
         </h1>
         <p className="mx-auto mt-5 max-w-xs text-[15px] leading-relaxed text-white/55">
-          Some of your friends are secretly Traitors. Find them before the day is out.
+          Some of your friends are secretly Imposters. Find them before the day is out.
         </p>
       </div>
 

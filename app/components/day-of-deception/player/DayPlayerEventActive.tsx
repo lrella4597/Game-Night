@@ -15,7 +15,7 @@ interface DayPlayerEventActiveProps {
 }
 
 /** Event content. The page wraps it in a Screen with the clue card below. */
-// The same for every player. A Traitor's secret objective for this event is a
+// The same for every player. An Imposter's secret objective for this event is a
 // mission inside My secret.
 export default function DayPlayerEventActive({ eventData, timerRemaining, timerRunning }: DayPlayerEventActiveProps) {
   if (!eventData) {

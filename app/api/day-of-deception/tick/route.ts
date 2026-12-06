@@ -16,11 +16,11 @@ import { FREESTYLE_CADENCE_MIN, gameMode } from "@/lib/day-of-deception/settings
 // netlify/functions/dod-tick.mts. For each game that's underway with a mission
 // cadence set (every 30 / 45 / 60 minutes), sends the next mission once it's
 // due, so missions keep arriving all day without the host doing anything.
-// Also expires missions a Traitor didn't finish in time, which releases a
+// Also expires missions an Imposter didn't finish in time, which releases a
 // public clue to everyone.
 //
 // It also keeps the game moving without the host:
-//   - one-day games: a few minutes after the Traitors' murder, everyone is
+//   - one-day games: a few minutes after the Imposters' murder, everyone is
 //     called together to check in (weekend games wait for the host, since
 //     breakfast there really is the next morning)
 //   - anyone who hasn't checked in after 10 minutes stops holding up the reveal

@@ -79,7 +79,7 @@ export default function DayPlayerReveal({ reveal, onRevealRole, endgameVote, onE
           <Eyebrow>The endgame</Eyebrow>
           <Title className="mt-3">End it here, or banish again?</Title>
           <p className="mx-auto mt-3 max-w-xs text-[15px] leading-relaxed text-white/55">
-            If everyone votes to end and a Traitor is still among you, the Traitors win. One vote to banish and you go
+            If everyone votes to end and an Imposter is still among you, the Imposters win. One vote to banish and you go
             again.
           </p>
           {!endgameVote ? (
@@ -169,7 +169,7 @@ export default function DayPlayerReveal({ reveal, onRevealRole, endgameVote, onE
           <Title size="xl" className="mt-3">
             {reveal.accusedName}
           </Title>
-          <p className="mt-3 text-[15px] text-white/50">Bring them up. Traitor or Faithful? They&apos;ll reveal it.</p>
+          <p className="mt-3 text-[15px] text-white/50">Bring them up. Imposter or Innocent? They&apos;ll reveal it.</p>
         </div>
         <TallyList tally={reveal.tally} />
         <VoteList votes={reveal.votes} />
@@ -183,10 +183,10 @@ export default function DayPlayerReveal({ reveal, onRevealRole, endgameVote, onE
       <div className="text-center">
         <Emblem tone={wasTraitor ? "deceiver" : "loyal"} icon={wasTraitor ? "dagger" : "shield"} size="lg" />
         <Title size="xl" className={`mt-6 ${wasTraitor ? "text-rose-200" : "text-emerald-200"}`}>
-          {reveal.accusedName} was {wasTraitor ? "a Traitor" : "Faithful"}.
+          {reveal.accusedName} was {wasTraitor ? "an Imposter" : "Innocent"}.
         </Title>
         <p className="mt-3 text-[15px] text-white/50">
-          {wasTraitor ? "One down." : "The Traitors are still among you."} The host will take it from here.
+          {wasTraitor ? "One down." : "The Imposters are still among you."} The host will take it from here.
         </p>
       </div>
       <VoteList votes={reveal.votes} />

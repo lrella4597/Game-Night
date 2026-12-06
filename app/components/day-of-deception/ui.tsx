@@ -1,9 +1,9 @@
 "use client";
 
-// Traitors design kit. Every screen builds from these so the whole
+// Imposters design kit. Every screen builds from these so the whole
 // game looks like one product: clean and light. Light grey page, white
 // cards, dark ink text, one sans-serif font, violet for highlights and clues,
-// emerald for Faithful, crimson for Traitors.
+// emerald for Innocent, crimson for Imposters.
 //
 // Screens were written for a dark theme ("text-white/50" and so on). The .dod
 // rules in globals.css swap "white" for ink and "black" for white inside the

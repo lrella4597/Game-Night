@@ -51,7 +51,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
   // Where the game is being played. Has to be picked before starting.
   const [setting, setSetting] = useState<GameSetting | null>(null);
   const [savingSetting, setSavingSetting] = useState(false);
-  // Whether Traitors are told who the other Traitors are
+  // Whether Imposters are told who the other Imposters are
   const [traitorsKnown, setTraitorsKnown] = useState(true);
   const [knownError, setKnownError] = useState(false);
   const [mode, setMode] = useState<GameMode>("classic");
@@ -148,7 +148,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
     }
   }
 
-  // How often the server automatically sends Traitors a new mission
+  // How often the server automatically sends Imposters a new mission
   async function handleCadenceChange(value: string) {
     const previous = cadence;
     setCadence(value);
@@ -198,7 +198,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
 
   const canStart = players.length >= 1 && setting !== null && !savingSetting;
   const settings: [string, string][] = [
-    ["Traitors", String(config.deceiverCount)],
+    ["Imposters", String(config.deceiverCount)],
     ["Discussion", `${discussion} min`],
     ["Voting", `${config.votingTimerSeconds} sec`],
     ["Max players", String(config.maxPlayers)],
@@ -316,7 +316,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
               {(
                 [
                   ["classic", "Classic", "Events through the day that you run, with rewards like shields and clues. Missions in between."],
-                  ["freestyle", "Freestyle", "No events. The game runs itself: Traitors get a sketchy mission every 15 minutes. Less hosting."],
+                  ["freestyle", "Freestyle", "No events. The game runs itself: Imposters get a sketchy mission every 15 minutes. Less hosting."],
                 ] as const
               ).map(([value, label, blurb]) => (
                 <button
@@ -356,13 +356,13 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
             </div>
             <label className="mt-4 flex items-center justify-between gap-4">
               <span>
-                <span className="block text-[15px] text-white/85">Traitors know each other</span>
+                <span className="block text-[15px] text-white/85">Imposters know each other</span>
                 <span className="block text-xs text-white/40">
                   {knownError
                     ? "Couldn't save. The database needs its latest update first."
                     : traitorsKnown
-                      ? "They see who the other Traitors are"
-                      : "Each Traitor only knows their own role"}
+                      ? "They see who the other Imposters are"
+                      : "Each Imposter only knows their own role"}
                 </span>
               </span>
               <select
@@ -378,7 +378,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
               <span>
                 <span className="block text-[15px] text-white/85">Automatic missions</span>
                 <span className="block text-xs text-white/40">
-                  {mode === "freestyle" ? "Freestyle sends one every 15 minutes" : "Sent to Traitors all day"}
+                  {mode === "freestyle" ? "Freestyle sends one every 15 minutes" : "Sent to Imposters all day"}
                 </span>
               </span>
               <select

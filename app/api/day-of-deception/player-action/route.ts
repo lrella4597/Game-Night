@@ -8,15 +8,15 @@ import { randomMurderMethod } from "@/lib/day-of-deception/murderMethods";
 import { logEvent, maybeFinishBreakfast, resolveEndgame } from "@/lib/day-of-deception/rounds";
 
 // Steps only one player can take:
-//   reveal_role     the banished player reveals Traitor or Faithful, like the show
+//   reveal_role     the banished player reveals Imposter or Innocent, like the show
 //   reward_choice   an event winner takes the shield, or gives everyone a clue
-//   murder_pick     a Traitor did the murder method to someone; this says who
+//   murder_pick     an Imposter did the murder method to someone; this says who
 //   murder_reroll   swap the murder method for another
 //   check_in        breakfast: "I'm here"
 //   endgame_vote    end the game, or banish again
 //   dagger          arm (or put away) a double vote for the next Roundtable
-//   truth_check     pick two players: is a Traitor among them?
-//   recruit_offer   the Traitors offer someone a place
+//   truth_check     pick two players: is an Imposter among them?
+//   recruit_offer   the Imposters offer someone a place
 //   recruit_answer  the offered player says yes or no
 // `targetId` carries the choice for actions that aren't about a player.
 export async function POST(req: Request) {
@@ -54,10 +54,10 @@ export async function POST(req: Request) {
           return fail("Nothing to reveal right now");
         }
         await setState({ reveal_step: "role", last_action: "role_revealed" });
-        await logEvent(db, sessionId, `${me.display_name} revealed they were ${me.role === "traitor" ? "a Traitor" : "Faithful"}.`, round);
+        await logEvent(db, sessionId, `${me.display_name} revealed they were ${me.role === "traitor" ? "an Imposter" : "Innocent"}.`, round);
         await sendPushToSession(db, sessionId, {
-          title: me.role === "traitor" ? "🗡️ A Traitor has been caught" : "🛡️ They were Faithful",
-          body: `${me.display_name} was ${me.role === "traitor" ? "a Traitor" : "Faithful"}.`,
+          title: me.role === "traitor" ? "🗡️ An Imposter has been caught" : "🛡️ They were Innocent",
+          body: `${me.display_name} was ${me.role === "traitor" ? "an Imposter" : "Innocent"}.`,
           tag: "role-revealed",
         }).catch(() => {});
         return ok();
@@ -97,15 +97,15 @@ export async function POST(req: Request) {
       }
 
       case "murder_pick": {
-        if (!isLivingTraitor) return fail("Only Traitors still in the game can murder");
+        if (!isLivingTraitor) return fail("Only Imposters still in the game can murder");
         if (gs.murder_status !== "open" && gs.murder_status !== "chosen") return fail("No murder right now");
         const target = players.find((p) => p.id === targetId);
-        // Blind Traitors can go after one of their own without knowing it.
-        // Refusing here would tell them who's a Traitor, so the pick stands
+        // Blind Imposters can go after one of their own without knowing it.
+        // Refusing here would tell them who's an Imposter, so the pick stands
         // and the murder fails at breakfast instead.
         const blind = session?.traitors_know_each_other === false;
         if (!target || target.eliminated || target.id === playerId || (!blind && target.role === "traitor")) {
-          return fail(blind ? "Pick another player still in the game" : "Pick a Faithful player still in the game");
+          return fail(blind ? "Pick another player still in the game" : "Pick an Innocent player still in the game");
         }
         if (target.shield) return fail(`${target.display_name} has the shield. Pick someone else`);
         await setState({
@@ -124,7 +124,7 @@ export async function POST(req: Request) {
       }
 
       case "murder_reroll": {
-        if (!isLivingTraitor) return fail("Only Traitors can do that");
+        if (!isLivingTraitor) return fail("Only Imposters can do that");
         if (gs.murder_status !== "open") return fail("No murder to change");
         await setState({ murder_method: randomMurderMethod(gs.murder_method) });
         return ok();
@@ -155,7 +155,7 @@ export async function POST(req: Request) {
         return ok();
       }
 
-      // Pick two players: is a Traitor among them? The answer is a private clue.
+      // Pick two players: is an Imposter among them? The answer is a private clue.
       case "truth_check": {
         if (me.eliminated) return fail("You're out of the game");
         if ((me.truth_checks ?? 0) < 1) return fail("You don't have a truth check");
@@ -173,8 +173,8 @@ export async function POST(req: Request) {
         const [a1, a2] = picked;
         const hit = picked.some((p) => p.role === "traitor");
         const text = hit
-          ? `Truth check: at least one of ${a1.display_name} and ${a2.display_name} is a Traitor.`
-          : `Truth check: neither ${a1.display_name} nor ${a2.display_name} is a Traitor.`;
+          ? `Truth check: at least one of ${a1.display_name} and ${a2.display_name} is an Imposter.`
+          : `Truth check: neither ${a1.display_name} nor ${a2.display_name} is an Imposter.`;
         await db.from("traitors_day_clues").insert({
           session_id: sessionId,
           player_id: playerId,
@@ -190,21 +190,21 @@ export async function POST(req: Request) {
       }
 
       case "recruit_offer": {
-        if (!isLivingTraitor) return fail("Only Traitors can recruit");
+        if (!isLivingTraitor) return fail("Only Imposters can recruit");
         if (gs.recruit_status !== "open") return fail("You can't recruit right now");
         const target = players.find((p) => p.id === targetId);
         const blind = session?.traitors_know_each_other === false;
         if (!target || target.eliminated || target.id === playerId || (!blind && target.role === "traitor")) {
-          return fail(blind ? "Pick another player still in the game" : "Pick a Faithful player still in the game");
+          return fail(blind ? "Pick another player still in the game" : "Pick an Innocent player still in the game");
         }
-        // Blind Traitors offered a place to one of their own: it counts as a
-        // "no", exactly what a Faithful turning them down looks like
+        // Blind Imposters offered a place to one of their own: it counts as a
+        // "no", exactly what an Innocent turning them down looks like
         if (target.role === "traitor") {
           await setState({ recruit_status: "done", recruit_target_id: targetId, last_action: "recruit_refused" });
-          await logEvent(db, sessionId, `The Traitors tried to recruit ${target.display_name}, who was already one of them.`, round);
+          await logEvent(db, sessionId, `The Imposters tried to recruit ${target.display_name}, who was already one of them.`, round);
           return ok();
         }
-        // Claim it so two Traitors can't each send an offer
+        // Claim it so two Imposters can't each send an offer
         const { data: claimed } = await db
           .from("traitors_day_game_state")
           .update({ recruit_status: "offered", recruit_target_id: targetId, updated_at: new Date().toISOString() })
@@ -213,7 +213,7 @@ export async function POST(req: Request) {
           .select("session_id");
         if (!claimed || claimed.length === 0) return fail("Someone already sent an offer");
         await db.from("traitors_day_players").update({ recruit_offer: true }).eq("id", targetId);
-        await logEvent(db, sessionId, `The Traitors tried to recruit ${target.display_name}.`, round);
+        await logEvent(db, sessionId, `The Imposters tried to recruit ${target.display_name}.`, round);
         await sendPushToPlayer(db, sessionId, targetId, {
           title: "🔒 Check My secret",
           body: "Make sure nobody's looking first.",
@@ -233,7 +233,7 @@ export async function POST(req: Request) {
         await logEvent(
           db,
           sessionId,
-          yes ? `${me.display_name} joined the Traitors.` : `${me.display_name} turned the Traitors down.`,
+          yes ? `${me.display_name} joined the Imposters.` : `${me.display_name} turned the Imposters down.`,
           round
         );
         const traitors = players.filter((p) => p.role === "traitor" && !p.eliminated);

@@ -1,6 +1,6 @@
-// Murder in plain sight: the Traitors do one of these to their victim in
+// Murder in plain sight: the Imposters do one of these to their victim in
 // front of everyone, then tap who they got. Small enough to pass unnoticed,
-// specific enough that a sharp Faithful can remember who did it.
+// specific enough that a sharp Innocent can remember who did it.
 export const MURDER_METHODS: string[] = [
   "Toss something (an apple, a coaster, a pen) to them and have them catch it",
   "Get them to give you a high five",
