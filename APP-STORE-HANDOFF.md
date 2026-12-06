@@ -41,11 +41,11 @@ Already done:
   listing: that's the TV show *The Traitors*, and Apple can reject it.
 - **The code is live** on the website: the app's sign-in, account,
   privacy and support pages.
+- **Support email: hello@rellasolutions.com.** Already on the support and
+  privacy pages. Use it wherever App Store Connect asks for a support or
+  contact email.
 
-Still needed from Luke:
-
-1. **Pick the support email** people can write to (it's shown publicly on the
-   support and privacy pages). It goes in Netlify in step 4.
+Nothing else is needed before step 1.
 
 ## Step 1. Apple Developer Program
 
@@ -105,7 +105,6 @@ Environment variables**. Add these:
 | `APNS_TEAM_ID` | Team ID |
 | `APNS_PRIVATE_KEY` | **👤 LUKE** pastes the whole `.p8` file, including the BEGIN and END lines. Mark it secret. |
 | `APNS_BUNDLE_ID` | `com.gamenightapp.traitors` |
-| `NEXT_PUBLIC_SUPPORT_EMAIL` | The support email from step 0 |
 | `NEXT_PUBLIC_APPLE_SIGN_IN` | `true` |
 
 Also check that `SUPABASE_SERVICE_ROLE_KEY` already exists (don't show its
