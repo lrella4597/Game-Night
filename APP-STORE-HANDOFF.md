@@ -34,13 +34,18 @@ invent a different one.
 
 ## Step 0. Before you start 👤 LUKE
 
-1. **App name: Day of Deception** (decided, already in the code). Subtitle
-   idea: "A party game of secret traitors". Never use "Traitors" as the name:
-   it's the TV show's trademark.
-2. **Pick the support email** people can write to (it's shown publicly).
-3. **Tell Claude "ship"**, so the website has the app's sign-in, account and
-   privacy pages live. The app loads the live site, so this has to happen
-   before testing.
+Already done:
+
+- **App name: Day of Deception.** The roles in the game are **Imposters**
+  and **Innocents**. Never use "Traitors" or "Faithful" anywhere in the
+  listing: that's the TV show *The Traitors*, and Apple can reject it.
+- **The code is live** on the website: the app's sign-in, account,
+  privacy and support pages.
+
+Still needed from Luke:
+
+1. **Pick the support email** people can write to (it's shown publicly on the
+   support and privacy pages). It goes in Netlify in step 4.
 
 ## Step 1. Apple Developer Program
 
@@ -189,9 +194,12 @@ In the app's page in App Store Connect:
 - **Screenshots:** 6.9-inch iPhone size. **👤 LUKE** takes them during a real
   game on a big iPhone (or ask Claude to make them). At least 3: join screen,
   role reveal, voting.
-- **Promotional text / Description / Keywords:** write them (keep "Traitors"
-  out of all of it; "social deduction party game" is fine). Show Luke before
-  saving.
+- **Subtitle (30 characters max):** "Find the imposters among friends".
+- **Promotional text / Description / Keywords:** write them and show Luke
+  before saving. Use "Imposters" and "Innocents" for the roles, and
+  "social deduction party game" to describe it. Never use "Traitors",
+  "Faithful" or "Among Us". Keyword ideas: party game, social deduction,
+  imposter, murder mystery, friends, group game, bluff.
 - **Support URL** and **Privacy Policy URL:** from the facts table.
 - **Category:** Games → Board (or Games → Family). Ask Luke.
 - **Age rating questionnaire:** answer honestly. The game involves pretend
