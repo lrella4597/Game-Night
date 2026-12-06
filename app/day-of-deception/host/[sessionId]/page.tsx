@@ -183,7 +183,7 @@ export default function TraitorsDayHostPage() {
       {playingToo && (
         <Link
           href={`/day-of-deception/play?code=${encodeURIComponent(joinCode)}`}
-          className="mt-4 flex items-center gap-2 text-sm text-[#E8C67A] hover:text-[#F1D597]"
+          className="mt-4 flex items-center gap-2 text-sm text-[#7C3AED] hover:text-[#6D28D9]"
         >
           <Icon name="arrow" className="h-4 w-4" />
           Back to my player screen (it has these controls too)

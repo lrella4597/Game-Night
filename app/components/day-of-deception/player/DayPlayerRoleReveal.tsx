@@ -31,7 +31,7 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, blind, load
       <Screen center>
         <button
           onClick={() => setRevealed(true)}
-          className="group mx-auto flex w-full flex-col items-center rounded-3xl border border-white/10 bg-white/[0.03] px-6 py-14 transition-colors hover:bg-white/[0.05]"
+          className="group mx-auto flex w-full flex-col items-center rounded-3xl border border-white/10 bg-[#FFFFFF] px-6 py-14 transition-colors hover:bg-white/[0.05]"
         >
           <Emblem tone="gold" icon="lock" size="lg" />
           <p className={`${display} mt-6 text-4xl text-white`}>Your role is ready</p>
@@ -39,7 +39,7 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, blind, load
           <p className="mt-2 max-w-xs text-xs leading-relaxed text-white/35">
             This is the only time you can see it. Once the day begins, the game never shows your role again.
           </p>
-          <span className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#E8C67A] px-5 py-2.5 text-sm font-semibold text-[#18130A]">
+          <span className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#7C3AED] px-5 py-2.5 text-sm font-semibold text-[#FFFFFF]">
             Reveal my role
           </span>
         </button>

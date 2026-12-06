@@ -61,20 +61,20 @@ export default function DodHelp({
       <button
         onClick={() => setView("rules")}
         aria-label="How to play"
-        className="fixed right-4 top-[calc(4.25rem+env(safe-area-inset-top))] z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#17120D]/70 text-sm font-semibold text-white/60 backdrop-blur transition-colors hover:text-white"
+        className="fixed right-4 top-[calc(4.25rem+env(safe-area-inset-top))] z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#F7F8FA]/70 text-sm font-semibold text-white/60 backdrop-blur transition-colors hover:text-white"
       >
         ?
       </button>
 
       {view === "intro" && card && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-[#17120D]">
+        <div className="fixed inset-0 z-50 flex flex-col bg-[#F7F8FA]">
           <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
             <div className="flex items-center justify-between">
               <div className="flex gap-1.5" aria-label={`Step ${step + 1} of ${intro!.length}`}>
                 {intro!.map((c, i) => (
                   <span
                     key={c.title}
-                    className={`h-1.5 rounded-full transition-all ${i === step ? "w-6 bg-[#E8C67A]" : i < step ? "w-1.5 bg-[#E8C67A]/50" : "w-1.5 bg-white/15"}`}
+                    className={`h-1.5 rounded-full transition-all ${i === step ? "w-6 bg-[#7C3AED]" : i < step ? "w-1.5 bg-[#7C3AED]/50" : "w-1.5 bg-white/15"}`}
                   />
                 ))}
               </div>
@@ -84,7 +84,7 @@ export default function DodHelp({
             </div>
 
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <span className="flex h-24 w-24 items-center justify-center rounded-full border border-[#E8C67A]/20 bg-[#E8C67A]/[0.07] text-5xl">
+              <span className="flex h-24 w-24 items-center justify-center rounded-full border border-[#7C3AED]/20 bg-[#7C3AED]/[0.07] text-5xl">
                 {card.emoji}
               </span>
               <h2 className={`${display} mt-8 text-4xl leading-tight text-white`}>{card.title}</h2>
@@ -109,7 +109,7 @@ export default function DodHelp({
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4" onClick={close}>
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[88dvh] w-full max-w-lg flex-col rounded-t-3xl border border-white/10 bg-[#221A13] sm:rounded-3xl"
+            className="flex max-h-[88dvh] w-full max-w-lg flex-col rounded-t-3xl border border-white/10 bg-[#FFFFFF] sm:rounded-3xl"
           >
             <div className="flex items-start justify-between px-6 pt-6 pb-3">
               <h2 className={`${display} text-3xl text-white`}>{title}</h2>
@@ -124,7 +124,7 @@ export default function DodHelp({
                     setStep(0);
                     setView("intro");
                   }}
-                  className="flex w-full items-center justify-between rounded-2xl border border-[#E8C67A]/25 bg-[#E8C67A]/[0.07] px-4 py-3 text-left text-[15px] text-[#E8C67A]"
+                  className="flex w-full items-center justify-between rounded-2xl border border-[#7C3AED]/25 bg-[#7C3AED]/[0.07] px-4 py-3 text-left text-[15px] text-[#7C3AED]"
                 >
                   New here? The one-minute walkthrough
                   <Icon name="arrow" className="h-4 w-4" />
@@ -132,7 +132,7 @@ export default function DodHelp({
               )}
               {sections.map((s) => (
                 <section key={s.title}>
-                  <p className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#E8C67A]">{s.title}</p>
+                  <p className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#7C3AED]">{s.title}</p>
                   <ul className="space-y-2.5">
                     {s.steps.map((item) => (
                       <li key={item} className="flex gap-3 text-[15px] leading-relaxed text-white/75">

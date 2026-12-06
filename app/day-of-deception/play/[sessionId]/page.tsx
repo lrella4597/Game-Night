@@ -494,9 +494,9 @@ export default function TraitorsDayPlayerPage() {
   // Notification prompt, shown in every phase until handled, so players who
   // rejoin mid-game still get asked.
   const pushPrompt = pushPromptDismissed || pushSubscribed || pushPermission === "denied" ? null : pushNeedsInstall ? (
-    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#221A13]/95 p-4 shadow-2xl backdrop-blur-xl">
+    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#FFFFFF]/95 p-4 shadow-2xl backdrop-blur-xl">
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8C67A]/15 text-[#E8C67A]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7C3AED]/15 text-[#7C3AED]">
           <Icon name="plus" className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -512,9 +512,9 @@ export default function TraitorsDayPlayerPage() {
       </div>
     </div>
   ) : pushSupported ? (
-    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#221A13]/95 p-4 shadow-2xl backdrop-blur-xl">
+    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#FFFFFF]/95 p-4 shadow-2xl backdrop-blur-xl">
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8C67A]/15 text-[#E8C67A]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7C3AED]/15 text-[#7C3AED]">
           <Icon name="bell" className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -539,7 +539,7 @@ export default function TraitorsDayPlayerPage() {
         <Screen tone="neutral" className="pb-16">
           <OutBanner how={eliminated} />
           {paused && (
-            <p className="mb-6 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm text-white/70">
+            <p className="mb-6 rounded-2xl border border-white/[0.08] bg-[#FFFFFF] px-4 py-3 text-sm text-white/70">
               🌙 The game is paused for the night. See you in the morning.
             </p>
           )}

@@ -191,25 +191,23 @@ body {
   animation: chalkFadeIn 0.5s ease-out forwards;
 }
 
-/* ── Traitors: the candlelit room ─────────────────────────────────────────────
-   Everything inside the game uses "white" at different strengths for text,
-   borders and panels. Warming that one color turns the whole game from cold
-   grey-on-black to cream-on-dark-wood without touching each screen. */
+/* ── Traitors: clean and light ────────────────────────────────────────────────
+   The game's screens use "white" at different strengths for text, borders and
+   panels, and "black" for input fields. Inside the game, white means ink and
+   black means white, so every screen turns light without being rewritten. The
+   pale tints that were readable on dark get their darker shades. */
 .dod {
-  --color-white: #f8ecd9;
-  font-family: var(--font-cozy), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-/* The light at the top of each screen breathes, like a candle */
-@keyframes dod-candle {
-  0%, 100% { opacity: 1; }
-  38% { opacity: 0.82; }
-  61% { opacity: 0.95; }
-  74% { opacity: 0.86; }
-}
-.dod-candle {
-  animation: dod-candle 7s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .dod-candle { animation: none; }
+  --color-white: #0f172a;
+  --color-black: #ffffff;
+  --color-rose-200: #be123c;
+  --color-rose-300: #e11d48;
+  --color-rose-400: #f43f5e;
+  --color-emerald-200: #047857;
+  --color-emerald-300: #059669;
+  --color-emerald-400: #10b981;
+  --color-red-300: #dc2626;
+  --color-red-400: #dc2626;
+  --color-amber-300: #b45309;
+  --color-yellow-300: #a16207;
+  color: #0f172a;
 }

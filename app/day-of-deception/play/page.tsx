@@ -139,7 +139,7 @@ function JoinForm() {
       placeholder="CODE"
       maxLength={6}
       aria-label="Game code"
-      className="h-16 w-full rounded-2xl border border-white/10 bg-white/[0.04] text-center font-mono text-3xl font-semibold tracking-[0.35em] text-[#E8C67A] placeholder:text-white/15 focus:border-[#E8C67A]/50 focus:outline-none"
+      className="h-16 w-full rounded-2xl border border-white/10 bg-white/[0.04] text-center font-mono text-3xl font-semibold tracking-[0.35em] text-[#7C3AED] placeholder:text-white/15 focus:border-[#7C3AED]/50 focus:outline-none"
     />
   );
 
@@ -154,7 +154,7 @@ function JoinForm() {
       <div className="mt-10">
         {authLoading || checkingGame ? (
           <div className="flex justify-center py-10">
-            <span className="h-7 w-7 animate-spin rounded-full border-2 border-white/10 border-t-[#E8C67A]" />
+            <span className="h-7 w-7 animate-spin rounded-full border-2 border-white/10 border-t-[#7C3AED]" />
           </div>
         ) : !user ? (
           <div className="space-y-3">
@@ -195,7 +195,7 @@ function JoinForm() {
               placeholder="Your name"
               maxLength={20}
               aria-label="Your name"
-              className="h-14 w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 text-center text-lg text-white placeholder:text-white/25 focus:border-[#E8C67A]/50 focus:outline-none"
+              className="h-14 w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 text-center text-lg text-white placeholder:text-white/25 focus:border-[#7C3AED]/50 focus:outline-none"
             />
             <Button type="submit" size="lg" full disabled={joining || !code.trim() || !displayName.trim()}>
               {joining ? "Joining" : "Join"}
@@ -213,7 +213,7 @@ function JoinForm() {
 
       <div className="mt-10 flex flex-col items-center gap-3 text-sm">
         {lastSessionId && (
-          <Link href={`/day-of-deception/play/${lastSessionId}`} className="font-medium text-[#E8C67A] hover:text-[#F1D597]">
+          <Link href={`/day-of-deception/play/${lastSessionId}`} className="font-medium text-[#7C3AED] hover:text-[#6D28D9]">
             {prefillCode ? "Go back to your other game" : "Back to my last game"}
           </Link>
         )}

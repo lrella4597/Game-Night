@@ -79,7 +79,7 @@ export default function DayPlayerSecrets(props: Props) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="mb-6 flex w-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.035] px-4 py-3.5 text-left transition-colors hover:bg-white/[0.06]"
+        className="mb-6 flex w-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-[#FFFFFF] px-4 py-3.5 text-left transition-colors hover:bg-white/[0.06]"
       >
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] text-white/70">
           <Icon name="lock" className="h-4 w-4" />
@@ -93,7 +93,7 @@ export default function DayPlayerSecrets(props: Props) {
 
       {open && (
         <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-[#17120D]"
+          className="fixed inset-0 z-50 overflow-y-auto bg-[#F7F8FA]"
           onPointerDown={() => setTouched((n) => n + 1)}
         >
           <div className="mx-auto max-w-md px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
@@ -278,7 +278,7 @@ function SecretBody({
 
       {!eliminated && (extras.daggers ?? 0) > 0 && (
         <Card tone="gold" className="p-5">
-          <Eyebrow className="!text-[#E8C67A]">Double vote · {extras.daggers}</Eyebrow>
+          <Eyebrow className="!text-[#7C3AED]">Double vote · {extras.daggers}</Eyebrow>
           <p className="mt-2 text-sm text-white/60">
             Arm it and your vote counts twice at the next Roundtable. Everyone sees it when the votes are shown.
           </p>
@@ -296,7 +296,7 @@ function SecretBody({
 
       {!eliminated && ((extras.truthChecks ?? 0) > 0 || truthResult) && (
         <Card tone="gold" className="p-5">
-          <Eyebrow className="!text-[#E8C67A]">Truth check{(extras.truthChecks ?? 0) > 1 ? ` · ${extras.truthChecks}` : ""}</Eyebrow>
+          <Eyebrow className="!text-[#7C3AED]">Truth check{(extras.truthChecks ?? 0) > 1 ? ` · ${extras.truthChecks}` : ""}</Eyebrow>
           {truthResult ? (
             <p className="mt-3 text-[16px] leading-snug text-white">{truthResult}</p>
           ) : (
@@ -316,7 +316,7 @@ function SecretBody({
                           setTruthPicks((t) => (on ? t.filter((x) => x !== p.id) : t.length < 2 ? [...t, p.id] : t))
                         }
                         className={`flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm ${
-                          on ? "border-[#E8C67A]/70 bg-[#E8C67A]/20 text-white" : "border-white/10 bg-white/[0.04] text-white/70"
+                          on ? "border-[#7C3AED]/70 bg-[#7C3AED]/20 text-white" : "border-white/10 bg-white/[0.04] text-white/70"
                         }`}
                       >
                         <Avatar name={p.displayName} color={p.avatarColor} size="sm" />

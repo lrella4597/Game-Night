@@ -25,7 +25,7 @@ export default function DayPlayerEventActive({ eventData, timerRemaining, timerR
   return (
     <>
       <div className="text-center">
-        <Eyebrow className="!text-[#E8C67A]">Live event</Eyebrow>
+        <Eyebrow className="!text-[#7C3AED]">Live event</Eyebrow>
         <Title className="mt-2">{eventData.eventName}</Title>
         <div className="mt-6">
           <Timer seconds={timerRemaining} running={timerRunning} label="Remaining" />
@@ -35,7 +35,7 @@ export default function DayPlayerEventActive({ eventData, timerRemaining, timerR
       <Card className="mt-8">
         <Eyebrow>How it works</Eyebrow>
         <p className="mt-2.5 text-[16px] leading-relaxed text-white/85">{eventData.instructions}</p>
-        <p className="mt-4 flex items-center gap-2 text-sm text-[#E8C67A]/90">
+        <p className="mt-4 flex items-center gap-2 text-sm text-[#7C3AED]/90">
           <Icon name="trophy" className="h-4 w-4" />
           Winners get a secret clue.
         </p>

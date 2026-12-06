@@ -137,7 +137,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
   const body = (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <Eyebrow className="!text-[#E8C67A]">Host controls</Eyebrow>
+        <Eyebrow className="!text-[#7C3AED]">Host controls</Eyebrow>
         <span className="text-xs text-white/40">
           Code <span className="font-mono tracking-widest text-white/70">{state.joinCode}</span>
           {state.phase !== "lobby" && ` · Round ${state.round} of about ${state.gameLength === "weekend" ? 6 : 3}`}
@@ -147,7 +147,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
       {error && <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{error}</p>}
 
       {state.choosing.length > 0 && (
-        <p className="rounded-xl bg-[#E8C67A]/10 px-3 py-2 text-sm text-[#E8C67A]">
+        <p className="rounded-xl bg-[#7C3AED]/10 px-3 py-2 text-sm text-[#7C3AED]">
           Waiting on {state.choosing.join(", ")} to choose: shield or team clue.
         </p>
       )}
@@ -166,7 +166,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
               {b("start") ? "Dealing roles" : "Start the game"}
             </Button>
           ) : (
-            <p className="mt-4 rounded-xl bg-[#E8C67A]/10 px-3 py-2 text-sm text-[#E8C67A]">
+            <p className="mt-4 rounded-xl bg-[#7C3AED]/10 px-3 py-2 text-sm text-[#7C3AED]">
               Pick where you&apos;re playing first. It&apos;s on the setup screen below.
             </p>
           )}
@@ -268,7 +268,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
                       key={p.id}
                       onClick={() => setWinners((w) => (on ? w.filter((x) => x !== p.id) : [...w, p.id]))}
                       className={`flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm ${
-                        on ? "border-[#E8C67A]/70 bg-[#E8C67A]/20 text-white" : "border-white/10 bg-white/[0.04] text-white/70"
+                        on ? "border-[#7C3AED]/70 bg-[#7C3AED]/20 text-white" : "border-white/10 bg-white/[0.04] text-white/70"
                       }`}
                     >
                       <Avatar name={p.displayName} color={p.avatarColor} size="sm" />
@@ -562,7 +562,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
     <>
       <button
         onClick={() => setOpen(true)}
-        className="fixed right-4 top-[calc(7rem+env(safe-area-inset-top))] z-40 flex items-center gap-1.5 rounded-full border border-[#E8C67A]/40 bg-[#221A13]/90 px-3.5 py-2 text-sm font-semibold text-[#E8C67A] shadow-lg backdrop-blur"
+        className="fixed right-4 top-[calc(7rem+env(safe-area-inset-top))] z-40 flex items-center gap-1.5 rounded-full border border-[#7C3AED]/40 bg-[#FFFFFF]/90 px-3.5 py-2 text-sm font-semibold text-[#7C3AED] shadow-lg backdrop-blur"
       >
         <Icon name="flag" className="h-4 w-4" />
         Host
@@ -571,7 +571,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
         <div className="fixed inset-0 z-50 flex items-end bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)}>
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl border-t border-white/10 bg-[#221A13] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3"
+            className="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl border-t border-white/10 bg-[#FFFFFF] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3"
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/15" />
             <div className="mx-auto max-w-md">

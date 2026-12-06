@@ -1,27 +1,24 @@
 "use client";
 
 // Traitors design kit. Every screen builds from these so the whole
-// game looks like one product: a candlelit room. Warm dark wood background,
-// cream text, serif headlines, gold for actions and clues, emerald for
-// Faithful, crimson for Traitors. The warm tints come from the .dod rules in
-// globals.css, which turn every "white" in the game into candlelight cream.
+// game looks like one product: clean and light. Light grey page, white
+// cards, dark ink text, one sans-serif font, violet for highlights and clues,
+// emerald for Faithful, crimson for Traitors.
+//
+// Screens were written for a dark theme ("text-white/50" and so on). The .dod
+// rules in globals.css swap "white" for ink and "black" for white inside the
+// game, so those classes now mean "ink at 50%" and every screen follows.
+// Text that must stay truly white (on a solid colored button) uses #FFFFFF.
 
 import React from "react";
 
-export const display = "font-[family-name:var(--font-display)] font-normal tracking-[-0.01em]";
+export const display = "font-bold tracking-[-0.025em]";
 
 export type Tone = "neutral" | "loyal" | "deceiver" | "gold";
 
-// Candlelight from above, in the color of the moment
-const GLOW: Record<Tone, string> = {
-  neutral: "radial-gradient(90% 55% at 50% -8%, rgba(255,176,92,0.17) 0%, rgba(23,18,13,0) 70%)",
-  gold: "radial-gradient(90% 55% at 50% -8%, rgba(255,190,100,0.26) 0%, rgba(23,18,13,0) 72%)",
-  loyal: "radial-gradient(90% 55% at 50% -8%, rgba(74,222,158,0.2) 0%, rgba(23,18,13,0) 72%)",
-  deceiver: "radial-gradient(90% 55% at 50% -8%, rgba(244,63,94,0.24) 0%, rgba(23,18,13,0) 72%)",
-};
-
-/** Full-height page with a soft colored glow at the top. */
+/** Full-height page. `tone` is kept so screens can say what kind of moment it is. */
 export function Screen({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   tone = "neutral",
   center = false,
   wide = false,
@@ -35,14 +32,7 @@ export function Screen({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative min-h-[calc(100dvh-3.5rem)] w-full bg-[#17120D] text-white overflow-hidden">
-      <div aria-hidden className="dod-candle pointer-events-none absolute inset-0" style={{ background: GLOW[tone] }} />
-      {/* The edges of the room fall away into the dark */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{ background: "radial-gradient(120% 80% at 50% 30%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.38) 100%)" }}
-      />
+    <div className="relative min-h-[calc(100dvh-3.5rem)] w-full bg-[#F7F8FA] text-white overflow-hidden">
       <div
         className={`relative mx-auto w-full px-5 py-8 ${wide ? "max-w-5xl md:px-8 md:py-12" : "max-w-md"} ${
           center ? "min-h-[calc(100dvh-3.5rem)] flex flex-col justify-center" : ""
@@ -56,7 +46,7 @@ export function Screen({
 
 export function Eyebrow({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={`font-[family-name:var(--font-display)] text-[17px] italic leading-none text-[#E8C67A]/75 ${className}`}>{children}</p>
+    <p className={`text-xs font-semibold uppercase tracking-[0.08em] text-white/45 ${className}`}>{children}</p>
   );
 }
 
@@ -69,19 +59,18 @@ export function Title({
   className?: string;
   size?: "md" | "lg" | "xl";
 }) {
-  const sizes = { md: "text-3xl", lg: "text-[2.6rem] leading-[1.05]", xl: "text-5xl md:text-7xl leading-[1]" };
+  const sizes = { md: "text-2xl", lg: "text-[2rem] leading-[1.1]", xl: "text-4xl md:text-6xl leading-[1.05]" };
   const color = /(^|\s)text-(white|rose|emerald|\[)/.test(className) ? "" : "text-white";
   return <h1 className={`${display} ${sizes[size]} ${color} ${className}`}>{children}</h1>;
 }
 
 const CARD: Record<Tone, string> = {
-  neutral: "border-white/[0.09] bg-white/[0.05]",
-  gold: "border-[#E8C67A]/30 bg-[#E8C67A]/[0.08]",
-  loyal: "border-emerald-400/25 bg-emerald-400/[0.07]",
-  deceiver: "border-rose-400/30 bg-rose-500/[0.09]",
+  neutral: "border-white/[0.08] bg-[#FFFFFF]",
+  gold: "border-[#7C3AED]/20 bg-[#F5F3FF]",
+  loyal: "border-emerald-500/25 bg-[#ECFDF5]",
+  deceiver: "border-rose-500/25 bg-[#FFF1F2]",
 };
-// A soft top edge and a deep shadow, so cards sit on the table like paper
-const CARD_DEPTH = "shadow-[inset_0_1px_0_rgba(255,236,210,0.07),0_18px_40px_-24px_rgba(0,0,0,0.9)]";
+const CARD_DEPTH = "shadow-[0_1px_2px_rgba(15,23,42,0.05)]";
 
 export function Card({
   tone = "neutral",
@@ -92,19 +81,17 @@ export function Card({
   className?: string;
   children: React.ReactNode;
 }) {
-  return <div className={`rounded-3xl border p-5 ${CARD_DEPTH} ${CARD[tone]} ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl border p-5 ${CARD_DEPTH} ${CARD[tone]} ${className}`}>{children}</div>;
 }
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "loyal";
 
 const BUTTON: Record<ButtonVariant, string> = {
-  primary:
-    "bg-gradient-to-b from-[#F6DC9C] to-[#DDB05C] text-[#18130A] hover:from-[#FAE5B0] hover:to-[#E6BC6B] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_10px_30px_-12px_rgba(232,178,92,0.75)]",
-  secondary: "bg-white/[0.06] text-white border border-white/10 hover:bg-white/[0.1]",
+  primary: "bg-[#0F172A] text-[#FFFFFF] hover:bg-[#1E293B]",
+  secondary: "bg-[#FFFFFF] text-white border border-white/15 hover:bg-white/[0.04]",
   ghost: "text-white/55 hover:text-white",
-  danger:
-    "bg-gradient-to-b from-rose-500 to-rose-700 text-white hover:from-rose-400 hover:to-rose-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_10px_30px_-12px_rgba(225,29,72,0.7)]",
-  loyal: "bg-emerald-500 text-[#04140D] hover:bg-emerald-400",
+  danger: "bg-rose-600 text-[#FFFFFF] hover:bg-rose-700",
+  loyal: "bg-emerald-500 text-[#FFFFFF] hover:bg-emerald-400",
 };
 
 export function Button({
@@ -119,7 +106,7 @@ export function Button({
   size?: "sm" | "md" | "lg";
   full?: boolean;
 }) {
-  const sizes = { sm: "h-9 px-4 text-sm rounded-full", md: "h-12 px-6 text-[15px] rounded-full", lg: "h-14 px-7 text-base rounded-full" };
+  const sizes = { sm: "h-9 px-3.5 text-sm rounded-lg", md: "h-12 px-5 text-[15px] rounded-xl", lg: "h-14 px-6 text-base rounded-xl" };
   return (
     <button
       {...rest}
@@ -151,7 +138,7 @@ export function Avatar({
   const sizes = { sm: "w-7 h-7 text-[11px]", md: "w-9 h-9 text-xs", lg: "w-12 h-12 text-sm" };
   return (
     <span
-      className={`${sizes[size]} shrink-0 inline-flex items-center justify-center rounded-full font-semibold text-white ring-1 ring-white/15 ${
+      className={`${sizes[size]} shrink-0 inline-flex items-center justify-center rounded-full font-semibold text-[#FFFFFF] ${
         dim ? "opacity-40" : ""
       }`}
       style={{ background: `linear-gradient(145deg, ${color}, ${color}B3)` }}
@@ -163,9 +150,9 @@ export function Avatar({
 
 const PILL: Record<Tone, string> = {
   neutral: "bg-white/[0.07] text-white/70",
-  gold: "bg-[#E8C67A]/15 text-[#F1D597]",
-  loyal: "bg-emerald-400/15 text-emerald-300",
-  deceiver: "bg-rose-500/15 text-rose-300",
+  gold: "bg-[#7C3AED]/10 text-[#6D28D9]",
+  loyal: "bg-emerald-500/10 text-emerald-700",
+  deceiver: "bg-rose-500/10 text-rose-700",
 };
 
 export function Pill({ tone = "neutral", children, className = "" }: { tone?: Tone; children: React.ReactNode; className?: string }) {
@@ -198,7 +185,7 @@ export function Timer({
   return (
     <div className="flex flex-col items-center">
       <span
-        className={`${sizes[size]} font-extralight tabular-nums tracking-tight transition-colors ${
+        className={`${sizes[size]} font-semibold tabular-nums tracking-tight transition-colors ${
           low ? "text-rose-400" : "text-white"
         } ${running ? "" : "opacity-40"}`}
       >
@@ -221,9 +208,9 @@ export function Divider({ className = "" }: { className?: string }) {
 export function Emblem({ tone = "gold", icon, size = "md" }: { tone?: Tone; icon: IconName; size?: "md" | "lg" }) {
   const ring: Record<Tone, string> = {
     neutral: "border-white/15 bg-white/[0.04] text-white/80",
-    gold: "border-[#E8C67A]/35 bg-[#E8C67A]/10 text-[#E8C67A] shadow-[0_0_60px_-8px_rgba(255,180,90,0.45)]",
-    loyal: "border-emerald-400/35 bg-emerald-400/10 text-emerald-300 shadow-[0_0_60px_-8px_rgba(52,211,153,0.4)]",
-    deceiver: "border-rose-400/40 bg-rose-500/10 text-rose-300 shadow-[0_0_60px_-8px_rgba(244,63,94,0.45)]",
+    gold: "border-[#7C3AED]/35 bg-[#7C3AED]/10 text-[#7C3AED]",
+    loyal: "border-emerald-400/35 bg-emerald-400/10 text-emerald-300",
+    deceiver: "border-rose-400/40 bg-rose-500/10 text-rose-300",
   };
   const s = size === "lg" ? "w-24 h-24" : "w-16 h-16";
   const i = size === "lg" ? "w-11 h-11" : "w-7 h-7";
@@ -238,7 +225,7 @@ export function LoadingScreen({ label = "Loading" }: { label?: string }) {
   return (
     <Screen center>
       <div className="flex flex-col items-center gap-4">
-        <span className="w-8 h-8 rounded-full border-2 border-white/10 border-t-[#E8C67A] animate-spin" />
+        <span className="w-8 h-8 rounded-full border-2 border-white/10 border-t-[#7C3AED] animate-spin" />
         <p className="text-sm text-white/45">{label}</p>
       </div>
     </Screen>

@@ -59,7 +59,7 @@ export default function DayPlayerVoting({
               <button
                 onClick={() => onSelectTarget(p.id)}
                 className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all active:scale-[0.99] ${
-                  on ? "border-rose-400/60 bg-rose-500/10" : "border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06]"
+                  on ? "border-rose-400/60 bg-rose-500/10" : "border-white/[0.08] bg-[#FFFFFF] hover:bg-white/[0.06]"
                 }`}
               >
                 <Avatar name={p.displayName} color={p.avatarColor} />
@@ -68,7 +68,7 @@ export default function DayPlayerVoting({
                 </span>
                 <span
                   className={`flex h-6 w-6 items-center justify-center rounded-full border transition-colors ${
-                    on ? "border-rose-400 bg-rose-500 text-white" : "border-white/20"
+                    on ? "border-rose-500 bg-rose-500 text-[#FFFFFF]" : "border-white/20"
                   }`}
                 >
                   {on && <Icon name="check" className="h-3.5 w-3.5" />}

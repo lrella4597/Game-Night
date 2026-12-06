@@ -16,8 +16,8 @@ export default function DayPlayerLobby({ players, playerName, children }: DayPla
       <div className="text-center pt-4">
         <div className="mx-auto mb-5 flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E8C67A] opacity-60" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#E8C67A]" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#7C3AED] opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#7C3AED]" />
           </span>
           <span className="text-xs text-white/60">Waiting for the host</span>
         </div>

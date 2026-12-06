@@ -93,7 +93,7 @@ export default function DayPlayerEnd({ endgameData, myRole, recapQuery }: DayPla
 
       <div className="mt-10 text-center">
         <p className="text-sm text-white/40">Thanks for playing.</p>
-        <Link href="/day-of-deception" className="mt-3 inline-block text-sm font-medium text-[#E8C67A] hover:text-[#F1D597]">
+        <Link href="/day-of-deception" className="mt-3 inline-block text-sm font-medium text-[#7C3AED] hover:text-[#6D28D9]">
           Back to my games
         </Link>
       </div>

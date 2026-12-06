@@ -60,9 +60,9 @@ export default function DayPlayerReveal({ reveal, onRevealRole, endgameVote, onE
       <Screen center>
         <div className="text-center">
           <Eyebrow>When it&apos;s your turn, hold this up</Eyebrow>
-          <div className="mx-auto mt-6 rounded-3xl border-4 border-[#3b3428] bg-[#1d2a22] px-6 py-14 shadow-[inset_0_0_60px_rgba(0,0,0,0.5)]">
+          <div className="mx-auto mt-6 rounded-3xl border border-white/10 bg-[#FFFFFF] px-6 py-14 shadow-sm">
             <p className="text-xs uppercase tracking-[0.3em] text-white/40">I voted for</p>
-            <p className={`${display} mt-4 break-words text-6xl leading-none text-white/90`} style={{ fontStyle: "italic" }}>
+            <p className={`${display} mt-4 break-words text-6xl leading-none text-white/90`}>
               {reveal.myVote ?? "No one"}
             </p>
           </div>

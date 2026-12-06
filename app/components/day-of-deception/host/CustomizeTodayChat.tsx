@@ -212,7 +212,7 @@ export default function CustomizeTodayChat({
       {/* Header */}
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h2 className="font-[family-name:var(--font-display)] text-3xl text-white">
+          <h2 className="font-semibold tracking-tight text-3xl text-white">
             Customize Today
           </h2>
           <p className="text-sm text-white/60 mt-1">
@@ -246,7 +246,7 @@ export default function CustomizeTodayChat({
           <div className="flex flex-col items-center justify-center h-full text-center">
             <div className="text-5xl mb-4 opacity-60">
               <svg
-                className="w-16 h-16 text-[#E8C67A]/40 mx-auto"
+                className="w-16 h-16 text-[#7C3AED]/40 mx-auto"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -259,7 +259,7 @@ export default function CustomizeTodayChat({
                 />
               </svg>
             </div>
-            <p className="font-[family-name:var(--font-display)] text-2xl text-white">
+            <p className="font-semibold tracking-tight text-2xl text-white">
               Tell me about your event
             </p>
             <p className="text-sm mt-2 max-w-md text-white/40">
@@ -292,7 +292,7 @@ export default function CustomizeTodayChat({
             <div
               className={`max-w-[80%] rounded-2xl px-4 py-3 ${
                 msg.role === "user"
-                  ? "bg-[#E8C67A] text-[#18130A]"
+                  ? "bg-[#7C3AED] text-[#FFFFFF]"
                   : "bg-white/5 text-white border border-white/[0.08]"
               }`}
             >
@@ -306,7 +306,7 @@ export default function CustomizeTodayChat({
           <div className="flex justify-center pt-2">
             <button
               onClick={handleUsePack}
-              className="px-6 py-3 rounded-2xl font-semibold bg-[#E8C67A] text-[#18130A] hover:bg-[#F1D597] transition-all flex items-center gap-2"
+              className="px-6 py-3 rounded-2xl font-semibold bg-[#7C3AED] text-[#FFFFFF] hover:bg-[#6D28D9] transition-all flex items-center gap-2"
             >
               <svg
                 className="w-5 h-5"
@@ -331,7 +331,7 @@ export default function CustomizeTodayChat({
           <div className="flex justify-start">
             <div className="max-w-[80%] rounded-2xl px-4 py-3 bg-white/5 border border-white/[0.08]">
               <div className="flex items-center gap-2">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-[#E8C67A]"></div>
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-[#7C3AED]"></div>
                 <span className="text-sm text-white/55">
                   Designing your pack... this takes about 20 seconds
                 </span>
@@ -351,7 +351,7 @@ export default function CustomizeTodayChat({
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyPress}
             placeholder="Describe your event, setting, and vibe..."
-            className="w-full px-4 py-3 pr-12 rounded-2xl border border-white/[0.08] bg-black/30 text-white placeholder-white/30 focus:outline-none focus:border-[#E8C67A]/50 resize-none"
+            className="w-full px-4 py-3 pr-12 rounded-2xl border border-white/[0.08] bg-black/30 text-white placeholder-white/30 focus:outline-none focus:border-[#7C3AED]/50 resize-none"
             rows={2}
             disabled={loading}
           />
@@ -387,7 +387,7 @@ export default function CustomizeTodayChat({
         <button
           onClick={() => handleSend()}
           disabled={!input.trim() || loading}
-          className="px-6 py-3 rounded-2xl font-semibold bg-[#E8C67A] text-[#18130A] hover:bg-[#F1D597] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          className="px-6 py-3 rounded-2xl font-semibold bg-[#7C3AED] text-[#FFFFFF] hover:bg-[#6D28D9] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
         >
           Send
         </button>
