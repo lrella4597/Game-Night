@@ -10,7 +10,7 @@ import PackEditor from "./PackEditor";
 import type { MissionPackItem, EventPackItem } from "@/lib/chat/types";
 import { Avatar, Button, Card, Eyebrow, Icon, Screen, Title, display } from "../ui";
 import { GAME_SETTINGS, isGameSetting, settingPack } from "@/lib/day-of-deception/settings";
-import type { GameSetting } from "@/lib/day-of-deception/settings";
+import type { GameMode, GameSetting } from "@/lib/day-of-deception/settings";
 
 interface DayHostLobbyProps {
   sessionId: string;
@@ -54,6 +54,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
   // Whether Traitors are told who the other Traitors are
   const [traitorsKnown, setTraitorsKnown] = useState(true);
   const [knownError, setKnownError] = useState(false);
+  const [mode, setMode] = useState<GameMode>("classic");
 
   // Load the saved length (older databases don't have the column: stays "day")
   useEffect(() => {
@@ -67,6 +68,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
         if (data?.traitors_know_each_other === false) setTraitorsKnown(false);
         const saved = (data?.context_summary as { setting?: string } | null)?.setting;
         if (isGameSetting(saved)) setSetting(saved);
+        if ((data?.context_summary as { mode?: string } | null)?.mode === "freestyle") setMode("freestyle");
         // A custom pack written earlier (Customize Today) stays in charge
         const firstId = Array.isArray(data?.mission_pack) ? String(data.mission_pack[0]?.id ?? "") : null;
         if (firstId !== null && !/^(out|event)-m/.test(firstId)) setPackApplied(true);
@@ -113,6 +115,22 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
       setSetting(previous);
     } finally {
       setSavingSetting(false);
+    }
+  }
+
+  // Classic has events; freestyle runs itself on missions alone
+  async function handleModeChange(value: GameMode) {
+    const previous = mode;
+    setMode(value);
+    try {
+      const res = await fetch("/api/day-of-deception/save-pack", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId, mode: value }),
+      });
+      if (!res.ok) setMode(previous);
+    } catch {
+      setMode(previous);
     }
   }
 
@@ -202,7 +220,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
           <div className="mt-8 flex flex-col items-center gap-6 sm:flex-row lg:items-center">
             {joinUrl && (
               <div className="rounded-3xl bg-white p-4 shadow-[0_20px_60px_-20px_rgba(232,198,122,0.35)]">
-                <QRCodeSVG value={joinUrl} size={176} fgColor="#0A0A0D" bgColor="#ffffff" level="M" />
+                <QRCodeSVG value={joinUrl} size={176} fgColor="#17120D" bgColor="#ffffff" level="M" />
               </div>
             )}
             <div className="text-center sm:text-left">
@@ -293,6 +311,29 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
           </Card>
 
           <Card>
+            <h2 className={`${display} text-2xl text-white`}>How do you want to play?</h2>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              {(
+                [
+                  ["classic", "Classic", "Events through the day that you run, with rewards like shields and clues. Missions in between."],
+                  ["freestyle", "Freestyle", "No events. The game runs itself: Traitors get a sketchy mission every 15 minutes. Less hosting."],
+                ] as const
+              ).map(([value, label, blurb]) => (
+                <button
+                  key={value}
+                  onClick={() => handleModeChange(value)}
+                  className={`rounded-xl border p-3 text-left transition-colors ${
+                    mode === value ? "border-[#E8C67A]/60 bg-[#E8C67A]/10" : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"
+                  }`}
+                >
+                  <span className="block text-[15px] font-medium text-white">{label}</span>
+                  <span className="mt-1 block text-xs leading-snug text-white/50">{blurb}</span>
+                </button>
+              ))}
+            </div>
+          </Card>
+
+          <Card>
             <h2 className={`${display} text-2xl text-white`}>Settings</h2>
             <div className="mt-4 grid grid-cols-2 gap-2">
               {(
@@ -336,14 +377,17 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
             <label className="mt-4 flex items-center justify-between gap-4">
               <span>
                 <span className="block text-[15px] text-white/85">Automatic missions</span>
-                <span className="block text-xs text-white/40">Sent to Traitors all day</span>
+                <span className="block text-xs text-white/40">
+                  {mode === "freestyle" ? "Freestyle sends one every 15 minutes" : "Sent to Traitors all day"}
+                </span>
               </span>
               <select
-                value={cadence}
-                disabled={savingCadence}
+                value={mode === "freestyle" ? "15" : cadence}
+                disabled={savingCadence || mode === "freestyle"}
                 onChange={(e) => handleCadenceChange(e.target.value)}
                 className="rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white focus:border-[#E8C67A]/50 focus:outline-none"
               >
+                {mode === "freestyle" && <option value="15">Every 15 min</option>}
                 <option value="manual">Off</option>
                 <option value="30">Every 30 min</option>
                 <option value="45">Every 45 min</option>
@@ -430,7 +474,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
       )}
 
       {/* Start bar */}
-      <div className="sticky bottom-0 z-20 -mx-5 mt-12 border-t border-white/[0.06] bg-[#0A0A0D]/85 px-5 py-4 backdrop-blur-xl md:-mx-8 md:px-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 z-20 -mx-5 mt-12 border-t border-white/[0.06] bg-[#17120D]/85 px-5 py-4 backdrop-blur-xl md:-mx-8 md:px-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-white/45">
             {startError ? (

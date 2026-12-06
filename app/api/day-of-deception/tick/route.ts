@@ -3,6 +3,14 @@ import { createClient } from "@supabase/supabase-js";
 import { sendMission } from "@/lib/day-of-deception/missionSender";
 import { adminClient } from "@/lib/supabase/admin";
 import { MISSION_WINDOW_MS, releasePublicClue } from "@/lib/day-of-deception/clues";
+import {
+  BREAKFAST_LOG,
+  MURDER_LOG_MARK,
+  callBreakfast,
+  forceFinishBreakfast,
+  lastLogAt,
+} from "@/lib/day-of-deception/rounds";
+import { FREESTYLE_CADENCE_MIN, gameMode } from "@/lib/day-of-deception/settings";
 
 // Automatic missions and mission deadlines. Called every few minutes by the scheduled function in
 // netlify/functions/dod-tick.mts. For each game that's underway with a mission
@@ -10,6 +18,12 @@ import { MISSION_WINDOW_MS, releasePublicClue } from "@/lib/day-of-deception/clu
 // due, so missions keep arriving all day without the host doing anything.
 // Also expires missions a Traitor didn't finish in time, which releases a
 // public clue to everyone.
+//
+// It also keeps the game moving without the host:
+//   - one-day games: a few minutes after the Traitors' murder, everyone is
+//     called together to check in (weekend games wait for the host, since
+//     breakfast there really is the next morning)
+//   - anyone who hasn't checked in after 10 minutes stops holding up the reveal
 //
 // Safe to call any time: it only ever sends a mission that is already due, so
 // extra calls can't send extra missions. Running regularly also keeps the
@@ -21,6 +35,10 @@ const MAX_GAME_AGE_MS = 4 * 24 * 60 * 60 * 1000;
 // A tick runs every 5 minutes; send when within a minute of due so a mission
 // set for every 30 minutes doesn't slip to 35.
 const GRACE_MS = 60 * 1000;
+// The murder is announced about this long after it happens, so nobody can
+// tie the alert to the moment someone got tossed an apple.
+const BREAKFAST_AFTER_MS = 5 * 60 * 1000;
+const BREAKFAST_WAIT_MS = 10 * 60 * 1000;
 
 async function tick() {
   const supabase =
@@ -43,7 +61,7 @@ async function tick() {
     try {
       const { data: gs } = await supabase
         .from("traitors_day_game_state")
-        .select("phase")
+        .select("*")
         .eq("session_id", session.id)
         .single();
       if (!gs || !ACTIVE_PHASES.includes(gs.phase)) {
@@ -54,6 +72,23 @@ async function tick() {
       if (session.missions_paused) {
         results.push({ sessionId: session.id, skipped: "paused overnight" });
         continue;
+      }
+
+      // The murder: call everyone together, and don't wait forever on check-ins
+      if (gs.murder_status === "chosen" && session.game_length !== "weekend") {
+        const doneAt =
+          (await lastLogAt(supabase, session.id, MURDER_LOG_MARK)) ?? new Date(gs.updated_at ?? now).getTime();
+        if (now - doneAt >= BREAKFAST_AFTER_MS - GRACE_MS) {
+          const { data: players } = await supabase.from("traitors_day_players").select("*").eq("session_id", session.id);
+          await callBreakfast(supabase, session, gs, players || []);
+        }
+      } else if (gs.murder_status === "breakfast") {
+        const calledAt =
+          (await lastLogAt(supabase, session.id, BREAKFAST_LOG)) ?? new Date(gs.updated_at ?? now).getTime();
+        if (now - calledAt >= BREAKFAST_WAIT_MS - GRACE_MS) {
+          const { data: players } = await supabase.from("traitors_day_players").select("*").eq("session_id", session.id);
+          await forceFinishBreakfast(supabase, session.id, gs, players || []);
+        }
       }
 
       // Missed missions: public clue for everyone
@@ -69,7 +104,14 @@ async function tick() {
         if (await releasePublicClue(supabase, session.id, m.id)) expired++;
       }
 
-      if (!["30", "45", "60"].includes(session.mission_cadence)) {
+      // Freestyle has no events, so missions come faster and never switch off
+      const cadenceMin =
+        gameMode(session) === "freestyle"
+          ? FREESTYLE_CADENCE_MIN
+          : ["30", "45", "60"].includes(session.mission_cadence)
+            ? Number(session.mission_cadence)
+            : null;
+      if (cadenceMin === null) {
         results.push({ sessionId: session.id, skipped: "manual missions", expired });
         continue;
       }
@@ -84,7 +126,7 @@ async function tick() {
         .limit(1)
         .maybeSingle();
       const lastAt = new Date(last?.created_at ?? session.started_at ?? now).getTime();
-      const dueAt = lastAt + Number(session.mission_cadence) * 60 * 1000;
+      const dueAt = lastAt + cadenceMin * 60 * 1000;
       if (now < dueAt - GRACE_MS) {
         results.push({ sessionId: session.id, skipped: `next in ${Math.round((dueAt - now) / 60000)} min`, expired });
         continue;

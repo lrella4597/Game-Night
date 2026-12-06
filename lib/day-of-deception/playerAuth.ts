@@ -51,8 +51,17 @@ export async function verifyPlayer(
   if (player.user_id) {
     const {
       data: { user },
+      error: authError,
     } = await supabase.auth.getUser();
-    if (!user) return fail("Sign in to keep playing", 401);
+    if (!user) {
+      // The sign-in check itself failed (network blip, auth server busy).
+      // That is not "signed out": tell the phone to try again, don't kick it.
+      const status = (authError as { status?: number } | null)?.status;
+      if (authError && (authError.name === "AuthRetryableFetchError" || status === 0 || (status ?? 0) >= 500)) {
+        return fail("Try again in a moment", 503);
+      }
+      return fail("Sign in to keep playing", 401);
+    }
     if (user.id !== player.user_id) return fail("This player belongs to another account", 403);
   }
 

@@ -92,6 +92,7 @@ export default function TraitorsDayPlayerPage() {
   const [endgameVote, setEndgameVote] = useState<{ mine: string | null; voted: number; voters: number } | null>(null);
   const [secretExtras, setSecretExtras] = useState<SecretExtras>({});
   const [gameLength, setGameLength] = useState<"day" | "weekend">("day");
+  const [freestyle, setFreestyle] = useState(false);
   const [paused, setPaused] = useState(false);
   const [eliminated, setEliminated] = useState<string | null>(null);
   // The host plays too: their screen gets a Host button
@@ -244,15 +245,24 @@ export default function TraitorsDayPlayerPage() {
     if (!playerId || !playerToken) return;
     try {
       const params = new URLSearchParams({ sessionId, playerId, token: playerToken });
-      const res = await fetch(`/api/day-of-deception/player-state?${params}`, { cache: "no-store" });
-      // Kicked, bad token, or the game no longer exists
-      if (res.status === 410 || res.status === 403 || res.status === 404) {
+      const ask = () => fetch(`/api/day-of-deception/player-state?${params}`, { cache: "no-store" });
+      let res = await ask();
+      // Never throw a player out on one bad answer. A phone waking up, a
+      // sign-in refreshing or a slow connection can all produce one. Ask
+      // again a moment later and only act if the server says the same thing.
+      if ([401, 403, 404, 410].includes(res.status)) {
+        await new Promise((r) => setTimeout(r, 2000));
+        res = await ask();
+      }
+      // Really gone: the host removed this player, or deleted the game
+      if (res.status === 410 || res.status === 404) {
         clearPlayer(sessionId);
         router.replace("/day-of-deception/play");
         return;
       }
-      if (res.status === 401) {
-        // Signed out on this phone: sign back in, then we come right back
+      if (res.status === 401 || res.status === 403) {
+        // Signed out (or signed in as someone else) on this phone. Keep their
+        // place in the game: sign back in and they come right back.
         router.replace("/day-of-deception/play?signin=1");
         return;
       }
@@ -279,6 +289,7 @@ export default function TraitorsDayPlayerPage() {
       setEndgameVote(s.endgameVote ?? null);
       setSecretExtras(s.secretExtras ?? {});
       setGameLength(s.gameLength === "weekend" ? "weekend" : "day");
+      setFreestyle(s.mode === "freestyle");
       setPaused(!!s.paused);
       setEliminated(s.eliminated ?? null);
       setIsHost(!!s.isHost);
@@ -412,22 +423,56 @@ export default function TraitorsDayPlayerPage() {
 
   const dodPlayerHelp = (
     <DodHelp
-      gameKey="howto_dod_player_v3"
+      gameKey="howto_dod_player_v4"
       title="How to play"
+      intro={[
+        {
+          emoji: "🕯️",
+          title: "A few of you are Traitors",
+          body: "Everyone gets a secret role. Most of you are Faithful. A few are Traitors. Nobody knows who.",
+        },
+        {
+          emoji: "🔒",
+          title: "You see your role once",
+          body: "When the host starts, tap to see your role. After that it's never shown again, so nobody can prove anything with their phone. Don't show yours to anyone.",
+        },
+        {
+          emoji: "🗡️",
+          title: "Traitors work in secret",
+          body: "They get secret missions, and one murder each round, done in plain sight with a silly move like tossing someone an apple. If you're Faithful, watch for anyone acting strange.",
+        },
+        {
+          emoji: "🔔",
+          title: "Your phone tells you what's next",
+          body: freestyle
+            ? "You'll get an alert when it's time to gather, and when a Traitor slips up. Clues never name anyone. They say what a Traitor was told to do."
+            : "You'll get an alert when it's time to gather, when an event starts, and when a Traitor slips up. Clues never name anyone. They say what a Traitor was told to do.",
+        },
+        {
+          emoji: "⚖️",
+          title: "The Roundtable",
+          body: "Everyone votes someone out, and that player says what they really were. Faithful win by banishing every Traitor. Traitors win if one is still standing at the end.",
+        },
+      ]}
       sections={[
         {
           title: "Keep it secret",
           steps: [
-            "Your screen looks the same as everyone's. Your role, missions and anything private are under My secret",
-            "My secret hides itself after 30 seconds. Check nobody's looking before you open it",
+            "You see your role once, at the start. After that the game never shows it again",
+            "Your screen looks the same as everyone's. Anything private is under My secret, which hides itself after 30 seconds",
+            "Never show anyone your phone, and never ask to see theirs",
           ],
         },
         {
           title: "Each round",
           steps: [
             "The Traitors murder someone in plain sight, with a move like tossing them an apple. One murder per round",
-            "Breakfast: everyone taps I'm here, then the victim is revealed",
-            "Events: win a private clue, the shield-or-team-clue choice, a double vote, or a truth check (pick two players, learn if a Traitor is among them)",
+            "A few minutes later everyone gets called together. Tap I'm here, then the victim is revealed",
+            ...(freestyle
+              ? ["No events in this game. Traitors get a new mission every 15 minutes, so somebody is always up to something"]
+              : [
+                  "Events: win a private clue, the shield-or-team-clue choice, a double vote, or a truth check (pick two players, learn if a Traitor is among them)",
+                ]),
             "Clues never name anyone. They say what the Traitors were told to do, so watch who does it",
             "A Traitor who skips a mission costs themselves: everyone gets a hint about the first letter of their name",
             "Then the Roundtable",
@@ -449,7 +494,7 @@ export default function TraitorsDayPlayerPage() {
   // Notification prompt, shown in every phase until handled, so players who
   // rejoin mid-game still get asked.
   const pushPrompt = pushPromptDismissed || pushSubscribed || pushPermission === "denied" ? null : pushNeedsInstall ? (
-    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#16161B]/95 p-4 shadow-2xl backdrop-blur-xl">
+    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#221A13]/95 p-4 shadow-2xl backdrop-blur-xl">
       <div className="flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8C67A]/15 text-[#E8C67A]">
           <Icon name="plus" className="h-4 w-4" />
@@ -467,7 +512,7 @@ export default function TraitorsDayPlayerPage() {
       </div>
     </div>
   ) : pushSupported ? (
-    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#16161B]/95 p-4 shadow-2xl backdrop-blur-xl">
+    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#221A13]/95 p-4 shadow-2xl backdrop-blur-xl">
       <div className="flex items-center gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8C67A]/15 text-[#E8C67A]">
           <Icon name="bell" className="h-4 w-4" />
@@ -570,6 +615,7 @@ export default function TraitorsDayPlayerPage() {
         <DayPlayerRoleReveal
           role={myRole}
           fellowDeceivers={fellowDeceivers}
+          blind={!!secretExtras.blind}
           loading={myRole === null}
         />
       </>

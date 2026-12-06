@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Avatar, Button, Card, Eyebrow, Icon, display } from "../ui";
+import { Avatar, Button, Card, Eyebrow, Icon } from "../ui";
 import { TraitorMissions } from "./DayPlayerFreeplay";
 import type { DayMission } from "@/lib/day-of-deception/types";
 
@@ -53,8 +53,10 @@ interface Props {
 const AUTO_HIDE_MS = 30_000;
 
 /**
- * Your role and everything secret, behind one button that looks the same for
- * every player. Nothing role-specific is ever on the main screen.
+ * Everything secret, behind one button that looks the same for every player.
+ * Nothing role-specific is ever on the main screen, and once the game has
+ * started the role itself is never shown again: you see it once, at the
+ * reveal.
  */
 export default function DayPlayerSecrets(props: Props) {
   const [open, setOpen] = useState(false);
@@ -84,14 +86,14 @@ export default function DayPlayerSecrets(props: Props) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-medium text-white">My secret</span>
-          <span className="block text-xs text-white/45">Your role and anything only you should see. Check nobody&apos;s looking.</span>
+          <span className="block text-xs text-white/45">Anything only you should see. Check nobody&apos;s looking.</span>
         </span>
         <Icon name="arrow" className="h-4 w-4 text-white/40" />
       </button>
 
       {open && (
         <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-[#0A0A0D]"
+          className="fixed inset-0 z-50 overflow-y-auto bg-[#17120D]"
           onPointerDown={() => setTouched((n) => n + 1)}
         >
           <div className="mx-auto max-w-md px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
@@ -123,6 +125,7 @@ function SecretBody({
   onAction,
 }: Props) {
   const isTraitor = role === "traitor";
+  const offered = !!extras.recruitOffer && role !== "traitor";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [truthPicks, setTruthPicks] = useState<string[]>([]);
@@ -151,35 +154,19 @@ function SecretBody({
 
   return (
     <div className="mt-6 space-y-5">
-      <div className="text-center">
-        <span
-          className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${
-            isTraitor ? "bg-rose-500/15 text-rose-300" : "bg-emerald-500/15 text-emerald-300"
-          }`}
-        >
-          <Icon name={isTraitor ? "dagger" : "shield"} className="h-7 w-7" />
-        </span>
-        <h2 className={`${display} mt-4 text-4xl ${isTraitor ? "text-rose-200" : "text-emerald-200"}`}>
-          {isTraitor ? "You are a Traitor" : "You are Faithful"}
-        </h2>
-        {isTraitor && fellowTraitors.length > 0 && (
-          <p className="mt-2 text-sm text-white/55">
-            With{" "}
-            {fellowTraitors
-              .map((t) => `${t.displayName}${t.eliminated ? ` (${t.eliminated})` : ""}`)
-              .join(", ")}
-          </p>
-        )}
-        {isTraitor && extras.blind && (
-          <p className="mt-2 text-sm text-white/55">You don&apos;t know who the other Traitors are. Work it out.</p>
-        )}
-        {eliminated && <p className="mt-2 text-sm text-white/45">You&apos;re out of the game.</p>}
-      </div>
+      {isTraitor && (fellowTraitors.length > 0 || extras.blind) && (
+        <p className="text-sm text-white/55">
+          {extras.blind
+            ? "You don't know who the other Traitors are. Work it out."
+            : `With ${fellowTraitors.map((t) => `${t.displayName}${t.eliminated ? ` (${t.eliminated})` : ""}`).join(", ")}`}
+        </p>
+      )}
+      {eliminated && <p className="text-sm text-white/45">You&apos;re out of the game.</p>}
 
       {error && <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{error}</p>}
 
       {/* The Traitors want you */}
-      {extras.recruitOffer && !isTraitor && !eliminated && (
+      {offered && !eliminated && (
         <Card tone="deceiver" className="p-5">
           <Eyebrow className="!text-rose-300/90">An offer</Eyebrow>
           <p className="mt-3 text-[17px] leading-snug text-white">The Traitors want you to join them.</p>
@@ -198,10 +185,10 @@ function SecretBody({
         </Card>
       )}
 
-      {!isTraitor && !extras.recruitOffer && (
+      {!isTraitor && !offered && (
         <Card className="p-5">
           <p className="text-[15px] leading-relaxed text-white/70">
-            No missions for you. Read your clues, then watch who does those things. Trust carefully.
+            Nothing here right now. Anything that&apos;s only for you will show up on this screen.
           </p>
         </Card>
       )}
@@ -285,6 +272,7 @@ function SecretBody({
             <Eyebrow className="mb-3 !text-rose-300/80">Your missions</Eyebrow>
             <TraitorMissions missions={missions} onCompleteMission={onCompleteMission} />
           </div>
+
         </>
       )}
 
