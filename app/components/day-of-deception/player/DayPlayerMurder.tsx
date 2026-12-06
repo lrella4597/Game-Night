@@ -27,7 +27,7 @@ export function BreakfastCard({
   if (!breakfast) return null;
   return (
     <Card tone="gold" className="mb-6 p-5 text-center">
-      <Eyebrow className="!text-[#E8C67A]">{title}</Eyebrow>
+      <Eyebrow className="!text-[#7C3AED]">{title}</Eyebrow>
       <p className="mt-3 text-[17px] text-white">Someone was murdered. Who didn&apos;t make it?</p>
       {breakfast.checkedIn ? (
         <p className="mt-3 text-sm text-white/55">
@@ -64,7 +64,7 @@ export function MurderNews({ victimName, isMe }: { victimName: string | null; is
     <Card className="mb-6 border-rose-400/20 p-4">
       <p className="text-[15px] text-white">
         <span className="mr-1">☠️</span>
-        <span className="font-semibold">{victimName}</span> was murdered by the Traitors.
+        <span className="font-semibold">{victimName}</span> was murdered by the Imposters.
       </p>
     </Card>
   );
@@ -76,7 +76,7 @@ export function OutBanner({ how }: { how: string | null }) {
   return (
     <Card tone="deceiver" className="mb-6 p-4">
       <p className="text-[15px] font-medium text-white">
-        {how === "murdered" ? "You were murdered by the Traitors." : "You were banished."}
+        {how === "murdered" ? "You were murdered by the Imposters." : "You were banished."}
       </p>
       <p className="mt-1 text-sm text-white/55">
         You&apos;re out, so you can&apos;t vote. Stick around and watch it play out. No hints to anyone still in.
@@ -110,7 +110,7 @@ export function RewardChoice({
 
   return (
     <Card tone="gold" className="mb-6 p-5">
-      <Eyebrow className="!text-[#E8C67A]">You won {eventName}</Eyebrow>
+      <Eyebrow className="!text-[#7C3AED]">You won {eventName}</Eyebrow>
       <p className="mt-3 text-[17px] leading-snug text-white">Yourself, or the team?</p>
       <p className="mt-2 text-sm leading-relaxed text-white/55">
         Everyone will know what you picked. Take the shield and people may wonder why you needed it.
@@ -134,7 +134,7 @@ export function RewardChoice({
 export function ShieldNews({ names }: { names: string[] }) {
   if (names.length === 0) return null;
   return (
-    <p className="mb-6 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm text-white/70">
+    <p className="mb-6 rounded-2xl border border-white/[0.08] bg-[#FFFFFF] px-4 py-3 text-sm text-white/70">
       🛡️ <span className="text-white">{names.join(", ")}</span> {names.length === 1 ? "has" : "have"} the shield until the
       next Roundtable is over.
     </p>

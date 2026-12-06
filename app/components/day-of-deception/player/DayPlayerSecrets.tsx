@@ -13,16 +13,16 @@ export interface SecretMurder {
 }
 
 export interface SecretExtras {
-  // Anyone: double votes and truth checks won in events (Traitors also earn
+  // Anyone: double votes and truth checks won in events (Imposters also earn
   // a double vote every 3 missions)
   daggers?: number;
   daggerArmed?: boolean;
   truthChecks?: number;
-  // Traitors after a Traitor is banished: offer someone a place
+  // Imposters after an Imposter is banished: offer someone a place
   recruit?: { status: string | null; targetName: string | null } | null;
-  // Anyone: the Traitors want you
+  // Anyone: the Imposters want you
   recruitOffer?: boolean;
-  // A Traitor in a game where Traitors aren't told who each other are
+  // An Imposter in a game where Imposters aren't told who each other are
   blind?: boolean;
 }
 
@@ -79,7 +79,7 @@ export default function DayPlayerSecrets(props: Props) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="mb-6 flex w-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.035] px-4 py-3.5 text-left transition-colors hover:bg-white/[0.06]"
+        className="mb-6 flex w-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-[#FFFFFF] px-4 py-3.5 text-left transition-colors hover:bg-white/[0.06]"
       >
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] text-white/70">
           <Icon name="lock" className="h-4 w-4" />
@@ -93,7 +93,7 @@ export default function DayPlayerSecrets(props: Props) {
 
       {open && (
         <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-[#17120D]"
+          className="fixed inset-0 z-50 overflow-y-auto bg-[#F7F8FA]"
           onPointerDown={() => setTouched((n) => n + 1)}
         >
           <div className="mx-auto max-w-md px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
@@ -157,7 +157,7 @@ function SecretBody({
       {isTraitor && (fellowTraitors.length > 0 || extras.blind) && (
         <p className="text-sm text-white/55">
           {extras.blind
-            ? "You don't know who the other Traitors are. Work it out."
+            ? "You don't know who the other Imposters are. Work it out."
             : `With ${fellowTraitors.map((t) => `${t.displayName}${t.eliminated ? ` (${t.eliminated})` : ""}`).join(", ")}`}
         </p>
       )}
@@ -165,13 +165,13 @@ function SecretBody({
 
       {error && <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{error}</p>}
 
-      {/* The Traitors want you */}
+      {/* The Imposters want you */}
       {offered && !eliminated && (
         <Card tone="deceiver" className="p-5">
           <Eyebrow className="!text-rose-300/90">An offer</Eyebrow>
-          <p className="mt-3 text-[17px] leading-snug text-white">The Traitors want you to join them.</p>
+          <p className="mt-3 text-[17px] leading-snug text-white">The Imposters want you to join them.</p>
           <p className="mt-2 text-sm text-white/55">
-            Say yes and you become a Traitor from now on. Say no and you stay Faithful, but they&apos;ll know you
+            Say yes and you become an Imposter from now on. Say no and you stay Innocent, but they&apos;ll know you
             turned them down.
           </p>
           <div className="mt-4 grid grid-cols-2 gap-2">
@@ -179,7 +179,7 @@ function SecretBody({
               Join them
             </Button>
             <Button variant="secondary" disabled={busy} onClick={() => act("recruit_answer", { targetId: "no" })}>
-              Stay Faithful
+              Stay Innocent
             </Button>
           </div>
         </Card>
@@ -204,7 +204,7 @@ function SecretBody({
               </div>
               {murder.status === "chosen" ? (
                 <p className="mt-3 text-[15px] text-white">
-                  Done: {murder.byName ?? "a Traitor"} got <span className="font-semibold">{murder.chosenName}</span>. It&apos;s
+                  Done: {murder.byName ?? "an Imposter"} got <span className="font-semibold">{murder.chosenName}</span>. It&apos;s
                   revealed at breakfast. Act surprised.
                 </p>
               ) : (
@@ -212,8 +212,8 @@ function SecretBody({
                   <p className="mt-3 text-[17px] leading-snug text-white">&ldquo;{murder.method}&rdquo;</p>
                   <p className="mt-2 text-sm text-white/55">
                     {extras.blind
-                      ? "Any Traitor can do it, to any player without a shield. Pick another Traitor by mistake and the murder fails. In front of everyone, casually. Then tap who you got."
-                      : "Any Traitor can do it, to any Faithful player without a shield. In front of everyone, casually. Then tap who you got."}
+                      ? "Any Imposter can do it, to any player without a shield. Pick another Imposter by mistake and the murder fails. In front of everyone, casually. Then tap who you got."
+                      : "Any Imposter can do it, to any Innocent player without a shield. In front of everyone, casually. Then tap who you got."}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {faithfulTargets.map((p) => (
@@ -240,12 +240,12 @@ function SecretBody({
             </Card>
           )}
 
-          {/* Recruit after a Traitor is banished */}
+          {/* Recruit after an Imposter is banished */}
           {extras.recruit?.status === "open" && (
             <Card tone="deceiver" className="p-5">
               <Eyebrow className="!text-rose-300/90">Recruit</Eyebrow>
               <p className="mt-3 text-[15px] text-white/80">
-                You lost a Traitor. Offer a Faithful player a place. They can say no.
+                You lost an Imposter. Offer an Innocent player a place. They can say no.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {faithfulTargets.map((p) => (
@@ -278,7 +278,7 @@ function SecretBody({
 
       {!eliminated && (extras.daggers ?? 0) > 0 && (
         <Card tone="gold" className="p-5">
-          <Eyebrow className="!text-[#E8C67A]">Double vote · {extras.daggers}</Eyebrow>
+          <Eyebrow className="!text-[#7C3AED]">Double vote · {extras.daggers}</Eyebrow>
           <p className="mt-2 text-sm text-white/60">
             Arm it and your vote counts twice at the next Roundtable. Everyone sees it when the votes are shown.
           </p>
@@ -296,13 +296,13 @@ function SecretBody({
 
       {!eliminated && ((extras.truthChecks ?? 0) > 0 || truthResult) && (
         <Card tone="gold" className="p-5">
-          <Eyebrow className="!text-[#E8C67A]">Truth check{(extras.truthChecks ?? 0) > 1 ? ` · ${extras.truthChecks}` : ""}</Eyebrow>
+          <Eyebrow className="!text-[#7C3AED]">Truth check{(extras.truthChecks ?? 0) > 1 ? ` · ${extras.truthChecks}` : ""}</Eyebrow>
           {truthResult ? (
             <p className="mt-3 text-[16px] leading-snug text-white">{truthResult}</p>
           ) : (
             <>
               <p className="mt-2 text-sm text-white/60">
-                Pick two players. You&apos;ll learn if at least one of them is a Traitor. Only you see the answer.
+                Pick two players. You&apos;ll learn if at least one of them is an Imposter. Only you see the answer.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {players
@@ -316,7 +316,7 @@ function SecretBody({
                           setTruthPicks((t) => (on ? t.filter((x) => x !== p.id) : t.length < 2 ? [...t, p.id] : t))
                         }
                         className={`flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm ${
-                          on ? "border-[#E8C67A]/70 bg-[#E8C67A]/20 text-white" : "border-white/10 bg-white/[0.04] text-white/70"
+                          on ? "border-[#7C3AED]/70 bg-[#7C3AED]/20 text-white" : "border-white/10 bg-white/[0.04] text-white/70"
                         }`}
                       >
                         <Avatar name={p.displayName} color={p.avatarColor} size="sm" />

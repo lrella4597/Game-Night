@@ -65,7 +65,7 @@ const REWARDS: { value: Reward; label: string; blurb: string }[] = [
   {
     value: "truth",
     label: "Truth check",
-    blurb: "Each winner picks two players and learns if a Traitor is among them. Strong: save it for a big challenge.",
+    blurb: "Each winner picks two players and learns if an Imposter is among them. Strong: save it for a big challenge.",
   },
 ];
 
@@ -137,7 +137,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
   const body = (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <Eyebrow className="!text-[#E8C67A]">Host controls</Eyebrow>
+        <Eyebrow className="!text-[#7C3AED]">Host controls</Eyebrow>
         <span className="text-xs text-white/40">
           Code <span className="font-mono tracking-widest text-white/70">{state.joinCode}</span>
           {state.phase !== "lobby" && ` · Round ${state.round} of about ${state.gameLength === "weekend" ? 6 : 3}`}
@@ -147,7 +147,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
       {error && <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{error}</p>}
 
       {state.choosing.length > 0 && (
-        <p className="rounded-xl bg-[#E8C67A]/10 px-3 py-2 text-sm text-[#E8C67A]">
+        <p className="rounded-xl bg-[#7C3AED]/10 px-3 py-2 text-sm text-[#7C3AED]">
           Waiting on {state.choosing.join(", ")} to choose: shield or team clue.
         </p>
       )}
@@ -166,7 +166,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
               {b("start") ? "Dealing roles" : "Start the game"}
             </Button>
           ) : (
-            <p className="mt-4 rounded-xl bg-[#E8C67A]/10 px-3 py-2 text-sm text-[#E8C67A]">
+            <p className="mt-4 rounded-xl bg-[#7C3AED]/10 px-3 py-2 text-sm text-[#7C3AED]">
               Pick where you&apos;re playing first. It&apos;s on the setup screen below.
             </p>
           )}
@@ -206,7 +206,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
             <Card className="p-4">
               <p className="text-[15px] font-medium text-white">Freestyle: the game runs itself</p>
               <p className="mt-1 text-sm text-white/55">
-                No events. Traitors get a new mission every 15 minutes, and everyone is called together by themselves
+                No events. Imposters get a new mission every 15 minutes, and everyone is called together by themselves
                 after each murder. Start the Roundtable when you want a vote.
               </p>
             </Card>
@@ -268,7 +268,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
                       key={p.id}
                       onClick={() => setWinners((w) => (on ? w.filter((x) => x !== p.id) : [...w, p.id]))}
                       className={`flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm ${
-                        on ? "border-[#E8C67A]/70 bg-[#E8C67A]/20 text-white" : "border-white/10 bg-white/[0.04] text-white/70"
+                        on ? "border-[#7C3AED]/70 bg-[#7C3AED]/20 text-white" : "border-white/10 bg-white/[0.04] text-white/70"
                       }`}
                     >
                       <Avatar name={p.displayName} color={p.avatarColor} size="sm" />
@@ -300,7 +300,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
             {state.murder.status === "open" ? (
               <>
                 <p className="mt-1 text-sm text-white/55">
-                  The Traitors have their method and are doing it in plain sight. You&apos;ll see here when it&apos;s done.
+                  The Imposters have their method and are doing it in plain sight. You&apos;ll see here when it&apos;s done.
                 </p>
                 <Button size="sm" variant="ghost" className="mt-2" disabled={b("mcancel")} onClick={() => run("mcancel", () => controls.hostAction("murder_cancel"))}>
                   Call it off this round
@@ -342,7 +342,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
             ) : (
               <>
                 <p className="mt-1 text-sm text-white/55">
-                  Open it whenever you like this round. The Traitors get a move to do to someone in plain sight, like
+                  Open it whenever you like this round. The Imposters get a move to do to someone in plain sight, like
                   tossing them an apple. After round 1 it opens by itself.
                 </p>
                 <Button size="sm" variant="danger" className="mt-3" disabled={b("mopen")} onClick={() => run("mopen", () => controls.hostAction("murder_open"))}>
@@ -485,16 +485,16 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
       )}
 
       {state.recruiting && (
-        <p className="text-xs text-white/45">The Traitors lost one and are recruiting. Nothing for you to do.</p>
+        <p className="text-xs text-white/45">The Imposters lost one and are recruiting. Nothing for you to do.</p>
       )}
 
       {state.reveal?.step === "role" && (
         <Card tone={state.reveal.accusedRole === "traitor" ? "deceiver" : "loyal"} className="p-4">
           <p className="text-[15px] font-medium text-white">
-            {state.reveal.accusedName} was {state.reveal.accusedRole === "traitor" ? "a Traitor" : "Faithful"}.
+            {state.reveal.accusedName} was {state.reveal.accusedRole === "traitor" ? "an Imposter" : "Innocent"}.
           </p>
           <p className="mt-1 text-sm text-white/55">
-            The game ends by itself if every Traitor is out, or the Traitors match the Faithful. With 4 or fewer left,
+            The game ends by itself if every Imposter is out, or the Imposters match the Innocents. With 4 or fewer left,
             the endgame vote starts instead. The next round&apos;s murder opens by itself.
           </p>
           <div className="mt-4 grid grid-cols-2 gap-2">
@@ -513,7 +513,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
       {state.phase === "end" && (
         <Card className="p-4">
           <p className="text-[15px] font-medium text-white">
-            {state.winner === "faithful" ? "The Faithful win." : "The Traitors win."}
+            {state.winner === "faithful" ? "The Innocents win." : "The Imposters win."}
           </p>
           {state.roles && (
             <ul className="mt-3 space-y-1 text-sm">
@@ -524,7 +524,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
                     {r.eliminated && <span className="text-white/35"> · {r.eliminated}</span>}
                   </span>
                   <span className={r.role === "traitor" ? "text-rose-300" : "text-emerald-300"}>
-                    {r.role === "traitor" ? "Traitor" : "Faithful"}
+                    {r.role === "traitor" ? "Imposter" : "Innocent"}
                   </span>
                 </li>
               ))}
@@ -537,7 +537,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
         <div className="pt-1 text-center">
           {confirm === "end" ? (
             <span className="text-xs text-white/50">
-              End now? Traitors win if any are left.{" "}
+              End now? Imposters win if any are left.{" "}
               <button className="text-rose-300" disabled={b("end")} onClick={() => run("end", () => controls.hostAction("end"))}>
                 End it
               </button>{" "}
@@ -562,7 +562,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
     <>
       <button
         onClick={() => setOpen(true)}
-        className="fixed right-4 top-[calc(7rem+env(safe-area-inset-top))] z-40 flex items-center gap-1.5 rounded-full border border-[#E8C67A]/40 bg-[#221A13]/90 px-3.5 py-2 text-sm font-semibold text-[#E8C67A] shadow-lg backdrop-blur"
+        className="fixed right-4 top-[calc(7rem+env(safe-area-inset-top))] z-40 flex items-center gap-1.5 rounded-full border border-[#7C3AED]/40 bg-[#FFFFFF]/90 px-3.5 py-2 text-sm font-semibold text-[#7C3AED] shadow-lg backdrop-blur"
       >
         <Icon name="flag" className="h-4 w-4" />
         Host
@@ -571,7 +571,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
         <div className="fixed inset-0 z-50 flex items-end bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)}>
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl border-t border-white/10 bg-[#221A13] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3"
+            className="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl border-t border-white/10 bg-[#FFFFFF] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3"
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/15" />
             <div className="mx-auto max-w-md">

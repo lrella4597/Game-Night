@@ -11,7 +11,7 @@ export function livingCounts(players: P[]) {
   return { traitors, faithful: living.length - traitors };
 }
 
-/** Faithful win when every Traitor is out; Traitors win once they match the Faithful. */
+/** Innocents win when every Imposter is out; Imposters win once they match the Innocents. */
 export function checkWinner(players: P[]): "faithful" | "traitors" | null {
   const { traitors, faithful } = livingCounts(players);
   if (traitors === 0) return "faithful";

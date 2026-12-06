@@ -64,7 +64,7 @@ export async function GET(req: Request) {
       return left > 0 ? left : 0;
     };
 
-    // Role (and fellow Traitors, only for Traitors, and only when the host
+    // Role (and fellow Imposters, only for Imposters, and only when the host
     // lets them know each other; the column is missing on older databases)
     const isTraitor = me.role === "traitor";
     const role = me.role ?? null;
@@ -97,7 +97,7 @@ export async function GET(req: Request) {
           eventName: tpl.name,
           instructions: tpl.instructions,
           durationMinutes: tpl.durationMinutes,
-          // Secret objective only goes to Traitors
+          // Secret objective only goes to Imposters
           ...(isTraitor && tpl.deceiverSecretMission ? { deceiverSecretMission: tpl.deceiverSecretMission } : {}),
         };
       }
@@ -109,7 +109,7 @@ export async function GET(req: Request) {
     // ── The reveal, in the show's order ──────────────────────────────────────
     //   boards:   everyone holds up who they voted for (their own phone)
     //   banished: the banished player is named, with everyone's votes
-    //   role:     the banished player has revealed whether they were a Traitor
+    //   role:     the banished player has revealed whether they were an Imposter
     //   tie:      no one is banished; the host calls a revote
     const accusedId: string | null = gs?.accused_player_id ?? null;
     const reveal =
@@ -178,7 +178,7 @@ export async function GET(req: Request) {
 
     // Secret extras, shown only inside My secret. Powers can belong to anyone.
     const secretExtras: Record<string, unknown> = {
-      // A Traitor who isn't told who the others are
+      // An Imposter who isn't told who the others are
       blind: isTraitor && !traitorsKnown,
       recruitOffer: !isTraitor && !!me.recruit_offer,
       daggers: me.daggers ?? 0,

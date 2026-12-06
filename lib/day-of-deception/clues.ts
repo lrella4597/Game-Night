@@ -4,14 +4,14 @@ import { eventNameFromCategory, skipperHint, timeToken } from "@/lib/day-of-dece
 
 // ── Clues ────────────────────────────────────────────────────────────────────
 // Every clue is true. There are no fake clues and no way to plant one.
-// Clues never name anyone. They tell you what the Traitors were told to do,
+// Clues never name anyone. They tell you what the Imposters were told to do,
 // so the Roundtable is about who you saw doing it:
-//   mission_live     Right now, a Traitor is trying to: "get 3 people to clap"
-//   mission_done     A Traitor pulled this off: "move someone's drink"
-//   mission_time     A Traitor finished a secret mission at 3:42 PM.
-//   event_objective  In Charades, a Traitor's secret objective was: "..."
-//   mission_missed   (public) A Traitor skipped: "...". Their name starts with A to J.
-//   mission_count    The Traitors have pulled off 3 secret missions so far.
+//   mission_live     Right now, an Imposter is trying to: "get 3 people to clap"
+//   mission_done     An Imposter pulled this off: "move someone's drink"
+//   mission_time     An Imposter finished a secret mission at 3:42 PM.
+//   event_objective  In Charades, an Imposter's secret objective was: "..."
+//   mission_missed   (public) An Imposter skipped: "...". Their name starts with A to J.
+//   mission_count    The Imposters have pulled off 3 secret missions so far.
 //   murder_method    Jess was murdered in plain sight: someone tossed them an apple.
 //
 // Where clues go:
@@ -20,13 +20,13 @@ import { eventNameFromCategory, skipperHint, timeToken } from "@/lib/day-of-dece
 //     clue for everyone (giftClue). Everyone is told which they picked.
 //   * After each event, one anonymous tip goes to EVERYONE.
 //   * A missed mission releases a public clue about that mission, plus a
-//     hint that halves the suspects. Skipping has to cost the Traitor more
+//     hint that halves the suspects. Skipping has to cost the Imposter more
 //     than doing it.
 
 // A mission has this long to be completed before it expires and everyone
 // gets a public clue.
 export const MISSION_WINDOW_MS = 30 * 60 * 1000;
-// "Right now a Traitor is trying to..." only once the Traitor has had a few
+// "Right now an Imposter is trying to..." only once the Imposter has had a few
 // minutes with it, so there's something to spot.
 const LIVE_MIN_AGE_MS = 5 * 60 * 1000;
 
@@ -111,7 +111,7 @@ type ClueContext = Awaited<ReturnType<typeof loadClueContext>>;
 /**
  * Make one real clue. `justEnded` is the event that just finished, so its
  * secret objective is the most likely clue. Returns null only if a game has
- * no Traitors.
+ * no Imposters.
  */
 export function generateClue(ctx: ClueContext, justEnded?: string | null): GeneratedClue | null {
   const traitorIds = new Set(ctx.players.filter((p) => p.role === "traitor").map((p) => p.id));
@@ -140,7 +140,7 @@ export function generateClue(ctx: ClueContext, justEnded?: string | null): Gener
   const done = regular.filter((m) => m.is_completed && !toldWhat.has(m.id));
   const timed = mine.filter((m) => m.is_completed && m.completed_at && !toldTime.has(m.id));
 
-  // Event objectives: every Traitor gets the same one, so tell each text once
+  // Event objectives: every Imposter gets the same one, so tell each text once
   const toldObjectiveTexts = new Set(
     mine.filter((m) => toldWhat.has(m.id) && eventNameFromCategory(m.mission_category)).map((m) => m.mission_text)
   );
@@ -154,7 +154,7 @@ export function generateClue(ctx: ClueContext, justEnded?: string | null): Gener
   const fresh = justEnded ? objectives.filter((m) => eventNameFromCategory(m.mission_category) === justEnded) : [];
 
   const murderText = ctx.murder
-    ? `${ctx.murder.victimName} was murdered in plain sight. The Traitors had to: "${ctx.murder.method}". Who did that?`
+    ? `${ctx.murder.victimName} was murdered in plain sight. The Imposters had to: "${ctx.murder.method}". Who did that?`
     : null;
   const murderTold = !!murderText && real.some((c) => c.kind === "murder_method" && c.text === murderText);
 
@@ -170,8 +170,8 @@ export function generateClue(ctx: ClueContext, justEnded?: string | null): Gener
     const n = mine.filter((m) => m.is_completed).length;
     const text =
       n === 0
-        ? "The Traitors haven't pulled off a single secret mission yet. Watch for who starts acting different."
-        : `The Traitors have pulled off ${n} secret mission${n === 1 ? "" : "s"} so far.`;
+        ? "The Imposters haven't pulled off a single secret mission yet. Watch for who starts acting different."
+        : `The Imposters have pulled off ${n} secret mission${n === 1 ? "" : "s"} so far.`;
     return { kind: "mission_count", text, subjectIds: [], missionId: null };
   }
 
@@ -194,23 +194,23 @@ export function generateClue(ctx: ClueContext, justEnded?: string | null): Gener
     const event = eventNameFromCategory(m.mission_category);
     return {
       kind,
-      text: `In ${event}, a Traitor's secret objective was: "${m.mission_text}"`,
+      text: `In ${event}, an Imposter's secret objective was: "${m.mission_text}"`,
       subjectIds: [],
       missionId: m.id,
     };
   }
   if (kind === "mission_live") {
     const m = pick(live);
-    return { kind, text: `Right now, a Traitor is trying to: "${m.mission_text}"`, subjectIds: [], missionId: m.id };
+    return { kind, text: `Right now, an Imposter is trying to: "${m.mission_text}"`, subjectIds: [], missionId: m.id };
   }
   if (kind === "mission_done") {
     const m = pick(done);
-    return { kind, text: `A Traitor pulled this off: "${m.mission_text}"`, subjectIds: [], missionId: m.id };
+    return { kind, text: `An Imposter pulled this off: "${m.mission_text}"`, subjectIds: [], missionId: m.id };
   }
   const m = pick(timed);
   return {
     kind: "mission_time",
-    text: `A Traitor finished a secret mission at ${timeToken(m.completed_at as string)}. Who was up to something then?`,
+    text: `An Imposter finished a secret mission at ${timeToken(m.completed_at as string)}. Who was up to something then?`,
     subjectIds: [],
     missionId: m.id,
   };
@@ -254,7 +254,7 @@ export type EventReward = "clue" | "choice" | "dagger" | "truth";
  *   clue    a private clue each
  *   choice  the shield for themselves, or a clue for everyone
  *   dagger  a double vote for a Roundtable of their choosing
- *   truth   a truth check: pick two players, learn if a Traitor is among them
+ *   truth   a truth check: pick two players, learn if an Imposter is among them
  * Then one anonymous tip goes to everyone.
  */
 export async function awardEventClues(
@@ -386,10 +386,10 @@ export async function releasePublicClue(db: Db, sessionId: string, missionId: st
   const clue: GeneratedClue = {
     kind: "mission_missed",
     text: event
-      ? `In ${event}, a Traitor never pulled off their secret objective: "${mission.mission_text}"`
+      ? `In ${event}, an Imposter never pulled off their secret objective: "${mission.mission_text}"`
       : hint
-        ? `A Traitor skipped this mission: "${mission.mission_text}". The price: their name starts with ${hint}.`
-        : `A Traitor ran out of time on this mission: "${mission.mission_text}". Who looked like they were trying?`,
+        ? `An Imposter skipped this mission: "${mission.mission_text}". The price: their name starts with ${hint}.`
+        : `An Imposter ran out of time on this mission: "${mission.mission_text}". Who looked like they were trying?`,
     subjectIds: [],
     missionId: mission.id,
   };
@@ -401,11 +401,11 @@ export async function releasePublicClue(db: Db, sessionId: string, missionId: st
       playerId: p.id as string,
       clue,
       source: "public" as const,
-      sourceLabel: "A Traitor missed a mission",
+      sourceLabel: "An Imposter missed a mission",
     }))
   );
   await sendPushToSession(db, sessionId, {
-    title: "🔎 A Traitor slacked off",
+    title: "🔎 An Imposter slacked off",
     body: hint
       ? "They skipped a mission, so everyone gets a hint about who. Open the game."
       : "They missed a mission, so everyone gets a clue. Open the game.",

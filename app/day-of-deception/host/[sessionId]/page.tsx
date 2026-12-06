@@ -127,17 +127,17 @@ export default function TraitorsDayHostPage() {
           steps: [
             "Put the QR code on a screen. People with the app already just open it and type the code",
             "Playing too? Tap Join as a player. Your player screen gets a Host button, so one phone runs everything",
-            "Pick where you're playing, and whether the Traitors know who each other are",
+            "Pick where you're playing, and whether the Imposters know who each other are",
             "Optional: tap Customize Today so the AI writes missions and events for your group",
           ],
         },
         {
           title: "Each round",
           steps: [
-            "Murder: open it in round 1. After that it opens by itself, one per round. The Traitors do a move to someone in plain sight",
+            "Murder: open it in round 1. After that it opens by itself, one per round. The Imposters do a move to someone in plain sight",
             "When it's done, call breakfast. Everyone checks in, then the victim is revealed",
             "Run events. Pick what winners get: a private clue, the shield-or-team-clue choice, a double vote, or a truth check. Mix them up",
-            "Missions go to Traitors automatically. Nothing about them shows on anyone's main screen",
+            "Missions go to Imposters automatically. Nothing about them shows on anyone's main screen",
           ],
         },
         {
@@ -145,7 +145,7 @@ export default function TraitorsDayHostPage() {
           steps: [
             "Start the vote. Close it, then go around the table: everyone holds up their phone",
             "Count them. The banished player reveals their own role",
-            "Back to the day for another round, until every Traitor is out or the Traitors match the Faithful",
+            "Back to the day for another round, until every Imposter is out or the Imposters match the Innocents",
             "With 4 or fewer left, everyone votes to end or banish again",
           ],
         },
@@ -183,7 +183,7 @@ export default function TraitorsDayHostPage() {
       {playingToo && (
         <Link
           href={`/day-of-deception/play?code=${encodeURIComponent(joinCode)}`}
-          className="mt-4 flex items-center gap-2 text-sm text-[#E8C67A] hover:text-[#F1D597]"
+          className="mt-4 flex items-center gap-2 text-sm text-[#7C3AED] hover:text-[#6D28D9]"
         >
           <Icon name="arrow" className="h-4 w-4" />
           Back to my player screen (it has these controls too)

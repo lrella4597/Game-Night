@@ -1,4 +1,5 @@
 import webpush from "web-push";
+import { isApnsEndpoint, sendApns } from "@/lib/apns";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 let vapidInitialized = false;
@@ -28,6 +29,11 @@ export async function sendPush(
   subscription: PushSubscriptionRecord,
   payload: PushPayload
 ): Promise<void> {
+  // The iPhone app: through Apple
+  if (isApnsEndpoint(subscription.endpoint)) {
+    await sendApns(subscription.endpoint, payload);
+    return;
+  }
   try {
     ensureVapid();
     await webpush.sendNotification(

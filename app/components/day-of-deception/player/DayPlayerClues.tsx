@@ -41,7 +41,7 @@ const KIND_ICON: Record<string, IconName> = {
 
 function sourceLine(c: Clue): string {
   if (c.source === "event") return c.sourceLabel ? `Won in ${c.sourceLabel}. Only you got this.` : "Won in an event. Only you got this.";
-  if (c.source === "public") return `Everyone got this. ${c.sourceLabel ?? "A Traitor missed a mission"}.`;
+  if (c.source === "public") return `Everyone got this. ${c.sourceLabel ?? "An Imposter missed a mission"}.`;
   return "Tip to everyone after an event.";
 }
 
@@ -78,7 +78,7 @@ export function CluesView({ clues }: { clues: Clue[] | null }) {
     <section className="mt-10">
       <div className="mb-3 flex items-baseline justify-between">
         <div className="flex items-center gap-2">
-          <Icon name="search" className="h-4 w-4 text-[#E8C67A]" />
+          <Icon name="search" className="h-4 w-4 text-[#7C3AED]" />
           <h2 className={`${display} text-2xl text-white`}>Clues</h2>
         </div>
         {count > 0 && <span className="text-xs tabular-nums text-white/40">{count}</span>}
@@ -101,7 +101,7 @@ Win an event for a private clue. Everyone gets a tip after each event.
                 <div className="flex gap-3">
                   <span
                     className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                      i === 0 ? "bg-[#E8C67A]/15 text-[#E8C67A]" : "bg-white/[0.06] text-white/50"
+                      i === 0 ? "bg-[#7C3AED]/15 text-[#7C3AED]" : "bg-white/[0.06] text-white/50"
                     }`}
                   >
                     <Icon name={KIND_ICON[c.kind] ?? "search"} className="h-4 w-4" />

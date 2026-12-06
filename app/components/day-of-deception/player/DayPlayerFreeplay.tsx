@@ -81,7 +81,7 @@ function MissionCard({ mission, onComplete, now }: { mission: Mission; onComplet
   );
 }
 
-/** A Traitor's missions, with Done buttons. Only ever shown inside My secret. */
+/** An Imposter's missions, with Done buttons. Only ever shown inside My secret. */
 export function TraitorMissions({
   missions,
   onCompleteMission,
@@ -123,7 +123,7 @@ export function TraitorMissions({
           {showDone && (
             <ul className="mt-1 space-y-2">
               {done.map((m) => (
-                <li key={m.id} className="flex gap-3 rounded-xl bg-white/[0.03] px-4 py-3 text-sm text-white/40">
+                <li key={m.id} className="flex gap-3 rounded-xl bg-[#FFFFFF] px-4 py-3 text-sm text-white/40">
                   <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400/70" />
                   <span className="line-through decoration-white/20">{m.missionText}</span>
                 </li>
@@ -146,7 +146,7 @@ export default function DayPlayerFreeplay() {
       <Eyebrow>The day</Eyebrow>
       <Title className="mt-2">Keep your eyes open.</Title>
       <p className="mt-3 text-[15px] leading-relaxed text-white/55">
-        The Traitors are doing secret missions in plain sight. Your clues say what they were told to do. Watch who does it.
+        The Imposters are doing secret missions in plain sight. Your clues say what they were told to do. Watch who does it.
       </p>
     </>
   );

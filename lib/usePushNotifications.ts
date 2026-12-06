@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { isNativeApp, nativePushGranted, registerNativePush } from "@/lib/native";
 
 interface UsePushNotificationsOptions {
   playerId: string;
@@ -21,12 +22,13 @@ export function usePushNotifications({
   const [error, setError] = useState<string | null>(null);
 
   const saveSubscription = useCallback(
-    async (sub: PushSubscription): Promise<boolean> => {
+    async (sub: PushSubscription | PushSubscriptionJSON): Promise<boolean> => {
       try {
+        const json = "toJSON" in sub ? sub.toJSON() : sub;
         const res = await fetch("/api/push/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ subscription: sub.toJSON(), playerId, sessionId, gameType }),
+          body: JSON.stringify({ subscription: json, playerId, sessionId, gameType }),
         });
         return res.ok;
       } catch {
@@ -40,6 +42,20 @@ export function usePushNotifications({
   // to this game so it keeps getting alerts after the app is reopened.
   useEffect(() => {
     if (typeof window === "undefined") return;
+
+    // The iPhone app: notifications go through Apple, no home screen step.
+    // If already allowed, re-link this phone to this game on every open.
+    if (isNativeApp()) {
+      if (!playerId || !sessionId) return;
+      nativePushGranted().then(async (granted) => {
+        if (!granted) return;
+        setPermission("granted");
+        const token = await registerNativePush();
+        if (token && (await saveSubscription(apnsSubscription(token)))) setSubscribed(true);
+      });
+      return;
+    }
+
     if ("Notification" in window) setPermission(Notification.permission);
 
     const hasPush = "serviceWorker" in navigator && "PushManager" in window;
@@ -69,6 +85,21 @@ export function usePushNotifications({
   }, [playerId, sessionId, saveSubscription]);
 
   async function subscribe() {
+    if (isNativeApp()) {
+      const token = await registerNativePush();
+      if (!token) {
+        setPermission("denied");
+        return;
+      }
+      setPermission("granted");
+      if (await saveSubscription(apnsSubscription(token))) {
+        setSubscribed(true);
+        setError(null);
+      } else {
+        setError("Couldn't turn on notifications. Try again in a moment.");
+      }
+      return;
+    }
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
 
     try {
@@ -130,4 +161,10 @@ function urlBase64ToUint8Array(base64String: string): ArrayBuffer {
   const arr = new Uint8Array(rawData.length);
   for (let i = 0; i < rawData.length; i++) arr[i] = rawData.charCodeAt(i);
   return arr.buffer;
+}
+
+// An Apple device token, stored in the same table as browser subscriptions.
+// lib/push.ts sends anything starting "apns:" through Apple instead.
+function apnsSubscription(token: string): PushSubscriptionJSON {
+  return { endpoint: `apns:${token}`, keys: { p256dh: "apns", auth: "apns" } };
 }

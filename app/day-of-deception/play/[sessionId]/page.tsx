@@ -26,6 +26,7 @@ import { Button, Icon, LoadingScreen, Screen } from "@/app/components/day-of-dec
 import AboutYouCard from "@/app/components/day-of-deception/player/AboutYouCard";
 import DayPlayerClues from "@/app/components/day-of-deception/player/DayPlayerClues";
 import { usePushNotifications } from "@/lib/usePushNotifications";
+import { buzz } from "@/lib/native";
 import { loadPlayer, clearPlayer, forgetLastSession } from "@/lib/day-of-deception/playerStorage";
 import { useGameChanges } from "@/lib/day-of-deception/useGameChanges";
 
@@ -389,6 +390,7 @@ export default function TraitorsDayPlayerPage() {
     if (!voteTarget || voteSubmitted) return;
     try {
       await controls.submitVote(voteTarget);
+      buzz("success");
       setVoteSubmitted(true);
     } catch (err) {
       console.error("Vote submission error:", err);
@@ -398,7 +400,7 @@ export default function TraitorsDayPlayerPage() {
   // ── Mission completion ────────────────────────────────────────────────────
 
   async function handleCompleteMission(missionId: string, proof?: string) {
-    // Errors go back to the mission card so the Traitor sees them
+    // Errors go back to the mission card so the Imposter sees them
     await controls.completeMission(missionId, proof);
     await fetchMissions();
   }
@@ -428,8 +430,8 @@ export default function TraitorsDayPlayerPage() {
       intro={[
         {
           emoji: "🕯️",
-          title: "A few of you are Traitors",
-          body: "Everyone gets a secret role. Most of you are Faithful. A few are Traitors. Nobody knows who.",
+          title: "A few of you are Imposters",
+          body: "Everyone gets a secret role. Most of you are Innocent. A few are Imposters. Nobody knows who.",
         },
         {
           emoji: "🔒",
@@ -438,20 +440,20 @@ export default function TraitorsDayPlayerPage() {
         },
         {
           emoji: "🗡️",
-          title: "Traitors work in secret",
-          body: "They get secret missions, and one murder each round, done in plain sight with a silly move like tossing someone an apple. If you're Faithful, watch for anyone acting strange.",
+          title: "Imposters work in secret",
+          body: "They get secret missions, and one murder each round, done in plain sight with a silly move like tossing someone an apple. If you're Innocent, watch for anyone acting strange.",
         },
         {
           emoji: "🔔",
           title: "Your phone tells you what's next",
           body: freestyle
-            ? "You'll get an alert when it's time to gather, and when a Traitor slips up. Clues never name anyone. They say what a Traitor was told to do."
-            : "You'll get an alert when it's time to gather, when an event starts, and when a Traitor slips up. Clues never name anyone. They say what a Traitor was told to do.",
+            ? "You'll get an alert when it's time to gather, and when an Imposter slips up. Clues never name anyone. They say what an Imposter was told to do."
+            : "You'll get an alert when it's time to gather, when an event starts, and when an Imposter slips up. Clues never name anyone. They say what an Imposter was told to do.",
         },
         {
           emoji: "⚖️",
           title: "The Roundtable",
-          body: "Everyone votes someone out, and that player says what they really were. Faithful win by banishing every Traitor. Traitors win if one is still standing at the end.",
+          body: "Everyone votes someone out, and that player says what they really were. Innocents win by banishing every Imposter. Imposters win if one is still standing at the end.",
         },
       ]}
       sections={[
@@ -466,15 +468,15 @@ export default function TraitorsDayPlayerPage() {
         {
           title: "Each round",
           steps: [
-            "The Traitors murder someone in plain sight, with a move like tossing them an apple. One murder per round",
+            "The Imposters murder someone in plain sight, with a move like tossing them an apple. One murder per round",
             "A few minutes later everyone gets called together. Tap I'm here, then the victim is revealed",
             ...(freestyle
-              ? ["No events in this game. Traitors get a new mission every 15 minutes, so somebody is always up to something"]
+              ? ["No events in this game. Imposters get a new mission every 15 minutes, so somebody is always up to something"]
               : [
-                  "Events: win a private clue, the shield-or-team-clue choice, a double vote, or a truth check (pick two players, learn if a Traitor is among them)",
+                  "Events: win a private clue, the shield-or-team-clue choice, a double vote, or a truth check (pick two players, learn if an Imposter is among them)",
                 ]),
-            "Clues never name anyone. They say what the Traitors were told to do, so watch who does it",
-            "A Traitor who skips a mission costs themselves: everyone gets a hint about the first letter of their name",
+            "Clues never name anyone. They say what the Imposters were told to do, so watch who does it",
+            "An Imposter who skips a mission costs themselves: everyone gets a hint about the first letter of their name",
             "Then the Roundtable",
           ],
         },
@@ -482,9 +484,9 @@ export default function TraitorsDayPlayerPage() {
           title: "Roundtable",
           steps: [
             "Lock your vote on your phone, then hold it up and say who and why",
-            "The banished player says their piece and reveals for themselves if they were a Traitor",
-            "Lose a Traitor and the rest can recruit someone",
-            "With 4 or fewer left: end the game, or banish again. Ending needs everyone, and any Traitor left wins it",
+            "The banished player says their piece and reveals for themselves if they were an Imposter",
+            "Lose an Imposter and the rest can recruit someone",
+            "With 4 or fewer left: end the game, or banish again. Ending needs everyone, and any Imposter left wins it",
           ],
         },
       ]}
@@ -494,9 +496,9 @@ export default function TraitorsDayPlayerPage() {
   // Notification prompt, shown in every phase until handled, so players who
   // rejoin mid-game still get asked.
   const pushPrompt = pushPromptDismissed || pushSubscribed || pushPermission === "denied" ? null : pushNeedsInstall ? (
-    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#221A13]/95 p-4 shadow-2xl backdrop-blur-xl">
+    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#FFFFFF]/95 p-4 shadow-2xl backdrop-blur-xl">
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8C67A]/15 text-[#E8C67A]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7C3AED]/15 text-[#7C3AED]">
           <Icon name="plus" className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -512,9 +514,9 @@ export default function TraitorsDayPlayerPage() {
       </div>
     </div>
   ) : pushSupported ? (
-    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#221A13]/95 p-4 shadow-2xl backdrop-blur-xl">
+    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#FFFFFF]/95 p-4 shadow-2xl backdrop-blur-xl">
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8C67A]/15 text-[#E8C67A]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7C3AED]/15 text-[#7C3AED]">
           <Icon name="bell" className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -539,7 +541,7 @@ export default function TraitorsDayPlayerPage() {
         <Screen tone="neutral" className="pb-16">
           <OutBanner how={eliminated} />
           {paused && (
-            <p className="mb-6 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm text-white/70">
+            <p className="mb-6 rounded-2xl border border-white/[0.08] bg-[#FFFFFF] px-4 py-3 text-sm text-white/70">
               🌙 The game is paused for the night. See you in the morning.
             </p>
           )}
@@ -547,6 +549,7 @@ export default function TraitorsDayPlayerPage() {
             title={gameLength === "weekend" ? "☕ Breakfast" : "🔔 Gather round"}
             breakfast={breakfast}
             onCheckIn={async () => {
+              buzz("light");
               await playerAction("check_in");
             }}
           />

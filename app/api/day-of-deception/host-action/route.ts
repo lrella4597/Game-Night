@@ -17,7 +17,7 @@ import {
 //   force_role       banished → role, if the banished player can't tap it
 //   revote           tie → voting again
 //   continue         role → next round ("day" or "roundtable"), the endgame, or the end
-//   end              finish now: Traitors win if any are left
+//   end              finish now: Imposters win if any are left
 //   murder_open      round 1's murder (later rounds open by themselves)
 //   murder_cancel    call it off
 //   breakfast        the murder's done: everyone checks in, then it's revealed

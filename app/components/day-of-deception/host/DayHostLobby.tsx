@@ -51,7 +51,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
   // Where the game is being played. Has to be picked before starting.
   const [setting, setSetting] = useState<GameSetting | null>(null);
   const [savingSetting, setSavingSetting] = useState(false);
-  // Whether Traitors are told who the other Traitors are
+  // Whether Imposters are told who the other Imposters are
   const [traitorsKnown, setTraitorsKnown] = useState(true);
   const [knownError, setKnownError] = useState(false);
   const [mode, setMode] = useState<GameMode>("classic");
@@ -148,7 +148,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
     }
   }
 
-  // How often the server automatically sends Traitors a new mission
+  // How often the server automatically sends Imposters a new mission
   async function handleCadenceChange(value: string) {
     const previous = cadence;
     setCadence(value);
@@ -198,7 +198,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
 
   const canStart = players.length >= 1 && setting !== null && !savingSetting;
   const settings: [string, string][] = [
-    ["Traitors", String(config.deceiverCount)],
+    ["Imposters", String(config.deceiverCount)],
     ["Discussion", `${discussion} min`],
     ["Voting", `${config.votingTimerSeconds} sec`],
     ["Max players", String(config.maxPlayers)],
@@ -219,15 +219,15 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
 
           <div className="mt-8 flex flex-col items-center gap-6 sm:flex-row lg:items-center">
             {joinUrl && (
-              <div className="rounded-3xl bg-white p-4 shadow-[0_20px_60px_-20px_rgba(232,198,122,0.35)]">
-                <QRCodeSVG value={joinUrl} size={176} fgColor="#17120D" bgColor="#ffffff" level="M" />
+              <div className="rounded-3xl border border-white/10 bg-[#FFFFFF] p-4 shadow-[0_20px_60px_-20px_rgba(124,58,237,0.35)]">
+                <QRCodeSVG value={joinUrl} size={176} fgColor="#0F172A" bgColor="#ffffff" level="M" />
               </div>
             )}
             <div className="text-center sm:text-left">
               <Eyebrow>Game code</Eyebrow>
               <button
                 onClick={handleCopyCode}
-                className="mt-2 font-mono text-5xl font-semibold tracking-[0.18em] text-[#E8C67A] transition-colors hover:text-[#F1D597]"
+                className="mt-2 font-mono text-5xl font-semibold tracking-[0.18em] text-[#7C3AED] transition-colors hover:text-[#6D28D9]"
                 title="Copy code"
               >
                 {joinCode}
@@ -241,16 +241,16 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
 
           <Link
             href={`/day-of-deception/play?code=${encodeURIComponent(joinCode)}`}
-            className="mt-8 flex items-center gap-3 rounded-2xl border border-[#E8C67A]/25 bg-[#E8C67A]/[0.06] px-4 py-3.5 text-left transition-colors hover:bg-[#E8C67A]/[0.1]"
+            className="mt-8 flex items-center gap-3 rounded-2xl border border-[#7C3AED]/25 bg-[#7C3AED]/[0.06] px-4 py-3.5 text-left transition-colors hover:bg-[#7C3AED]/[0.1]"
           >
-            <Icon name="users" className="h-5 w-5 shrink-0 text-[#E8C67A]" />
+            <Icon name="users" className="h-5 w-5 shrink-0 text-[#7C3AED]" />
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-medium text-white">Playing too? Join as a player</span>
               <span className="mt-0.5 block text-xs text-white/50">
                 Your player screen gets a Host button, so you can run the whole game from one phone.
               </span>
             </span>
-            <Icon name="arrow" className="h-4 w-4 text-[#E8C67A]" />
+            <Icon name="arrow" className="h-4 w-4 text-[#7C3AED]" />
           </Link>
         </div>
 
@@ -300,7 +300,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
                   disabled={savingSetting}
                   onClick={() => handleSettingChange(s.key)}
                   className={`rounded-xl border p-3 text-left transition-colors ${
-                    setting === s.key ? "border-[#E8C67A]/60 bg-[#E8C67A]/10" : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"
+                    setting === s.key ? "border-[#7C3AED]/60 bg-[#7C3AED]/10" : "border-white/10 bg-[#FFFFFF] hover:bg-white/[0.06]"
                   }`}
                 >
                   <span className="block text-[15px] font-medium text-white">{s.label}</span>
@@ -316,14 +316,14 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
               {(
                 [
                   ["classic", "Classic", "Events through the day that you run, with rewards like shields and clues. Missions in between."],
-                  ["freestyle", "Freestyle", "No events. The game runs itself: Traitors get a sketchy mission every 15 minutes. Less hosting."],
+                  ["freestyle", "Freestyle", "No events. The game runs itself: Imposters get a sketchy mission every 15 minutes. Less hosting."],
                 ] as const
               ).map(([value, label, blurb]) => (
                 <button
                   key={value}
                   onClick={() => handleModeChange(value)}
                   className={`rounded-xl border p-3 text-left transition-colors ${
-                    mode === value ? "border-[#E8C67A]/60 bg-[#E8C67A]/10" : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"
+                    mode === value ? "border-[#7C3AED]/60 bg-[#7C3AED]/10" : "border-white/10 bg-[#FFFFFF] hover:bg-white/[0.06]"
                   }`}
                 >
                   <span className="block text-[15px] font-medium text-white">{label}</span>
@@ -346,7 +346,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
                   key={value}
                   onClick={() => handleLengthChange(value)}
                   className={`rounded-xl border p-3 text-left transition-colors ${
-                    length === value ? "border-[#E8C67A]/60 bg-[#E8C67A]/10" : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"
+                    length === value ? "border-[#7C3AED]/60 bg-[#7C3AED]/10" : "border-white/10 bg-[#FFFFFF] hover:bg-white/[0.06]"
                   }`}
                 >
                   <span className="block text-[15px] font-medium text-white">{label}</span>
@@ -356,19 +356,19 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
             </div>
             <label className="mt-4 flex items-center justify-between gap-4">
               <span>
-                <span className="block text-[15px] text-white/85">Traitors know each other</span>
+                <span className="block text-[15px] text-white/85">Imposters know each other</span>
                 <span className="block text-xs text-white/40">
                   {knownError
                     ? "Couldn't save. The database needs its latest update first."
                     : traitorsKnown
-                      ? "They see who the other Traitors are"
-                      : "Each Traitor only knows their own role"}
+                      ? "They see who the other Imposters are"
+                      : "Each Imposter only knows their own role"}
                 </span>
               </span>
               <select
                 value={traitorsKnown ? "yes" : "no"}
                 onChange={(e) => handleTraitorsKnownChange(e.target.value === "yes")}
-                className="rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white focus:border-[#E8C67A]/50 focus:outline-none"
+                className="rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white focus:border-[#7C3AED]/50 focus:outline-none"
               >
                 <option value="yes">Yes</option>
                 <option value="no">No</option>
@@ -378,14 +378,14 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
               <span>
                 <span className="block text-[15px] text-white/85">Automatic missions</span>
                 <span className="block text-xs text-white/40">
-                  {mode === "freestyle" ? "Freestyle sends one every 15 minutes" : "Sent to Traitors all day"}
+                  {mode === "freestyle" ? "Freestyle sends one every 15 minutes" : "Sent to Imposters all day"}
                 </span>
               </span>
               <select
                 value={mode === "freestyle" ? "15" : cadence}
                 disabled={savingCadence || mode === "freestyle"}
                 onChange={(e) => handleCadenceChange(e.target.value)}
-                className="rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white focus:border-[#E8C67A]/50 focus:outline-none"
+                className="rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white focus:border-[#7C3AED]/50 focus:outline-none"
               >
                 {mode === "freestyle" && <option value="15">Every 15 min</option>}
                 <option value="manual">Off</option>
@@ -407,9 +407,9 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
           {!showCustomize && !missionPack && (
             <button
               onClick={() => setShowCustomize(true)}
-              className="flex w-full items-center gap-4 rounded-2xl border border-[#E8C67A]/25 bg-[#E8C67A]/[0.06] p-5 text-left transition-colors hover:bg-[#E8C67A]/[0.1]"
+              className="flex w-full items-center gap-4 rounded-2xl border border-[#7C3AED]/25 bg-[#7C3AED]/[0.06] p-5 text-left transition-colors hover:bg-[#7C3AED]/[0.1]"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8C67A]/15 text-[#E8C67A]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7C3AED]/15 text-[#7C3AED]">
                 <Icon name="spark" className="h-5 w-5" />
               </span>
               <span className="flex-1">
@@ -474,7 +474,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
       )}
 
       {/* Start bar */}
-      <div className="sticky bottom-0 z-20 -mx-5 mt-12 border-t border-white/[0.06] bg-[#17120D]/85 px-5 py-4 backdrop-blur-xl md:-mx-8 md:px-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 z-20 -mx-5 mt-12 border-t border-white/[0.06] bg-[#F7F8FA]/85 px-5 py-4 backdrop-blur-xl md:-mx-8 md:px-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-white/45">
             {startError ? (

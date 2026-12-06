@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { buzz } from "@/lib/native";
 import { Card, Emblem, Eyebrow, Icon, LoadingScreen, Screen, display } from "../ui";
 
 interface DayPlayerRoleRevealProps {
   role: "traitor" | "faithful" | null;
   fellowDeceivers: { id: string; displayName: string }[];
-  /** A Traitor in a game where Traitors aren't told who each other are */
+  /** An Imposter in a game where Imposters aren't told who each other are */
   blind?: boolean;
   loading: boolean;
 }
@@ -30,8 +31,11 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, blind, load
     return (
       <Screen center>
         <button
-          onClick={() => setRevealed(true)}
-          className="group mx-auto flex w-full flex-col items-center rounded-3xl border border-white/10 bg-white/[0.03] px-6 py-14 transition-colors hover:bg-white/[0.05]"
+          onClick={() => {
+            buzz("heavy");
+            setRevealed(true);
+          }}
+          className="group mx-auto flex w-full flex-col items-center rounded-3xl border border-white/10 bg-[#FFFFFF] px-6 py-14 transition-colors hover:bg-white/[0.05]"
         >
           <Emblem tone="gold" icon="lock" size="lg" />
           <p className={`${display} mt-6 text-4xl text-white`}>Your role is ready</p>
@@ -39,7 +43,7 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, blind, load
           <p className="mt-2 max-w-xs text-xs leading-relaxed text-white/35">
             This is the only time you can see it. Once the day begins, the game never shows your role again.
           </p>
-          <span className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#E8C67A] px-5 py-2.5 text-sm font-semibold text-[#18130A]">
+          <span className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#7C3AED] px-5 py-2.5 text-sm font-semibold text-[#FFFFFF]">
             Reveal my role
           </span>
         </button>
@@ -55,12 +59,12 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, blind, load
         <h1
           className={`${display} mt-2 text-7xl leading-none ${isDeceiver ? "text-rose-300" : "text-emerald-300"}`}
         >
-          {isDeceiver ? "Traitor" : "Faithful"}
+          {isDeceiver ? "Imposter" : "Innocent"}
         </h1>
         <p className="mx-auto mt-5 max-w-xs text-[15px] leading-relaxed text-white/65">
           {isDeceiver
             ? "Your missions and murders are all under My secret once the day starts. Never leave it open."
-            : "Watch who does what the clues describe. Banish the Traitors at the Roundtable."}
+            : "Watch who does what the clues describe. Banish the Imposters at the Roundtable."}
         </p>
         <p className="mx-auto mt-4 max-w-xs text-[13px] leading-relaxed text-white/45">
           {isDeceiver
@@ -71,7 +75,7 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, blind, load
 
       {isDeceiver && fellowDeceivers.length > 0 && (
         <Card tone="deceiver" className="mt-10">
-          <Eyebrow className="!text-rose-300/70">Your fellow Traitors</Eyebrow>
+          <Eyebrow className="!text-rose-300/70">Your fellow Imposters</Eyebrow>
           <ul className="mt-3 space-y-2">
             {fellowDeceivers.map((t) => (
               <li key={t.id} className="flex items-center gap-2.5 text-[15px] text-white">
@@ -84,7 +88,7 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, blind, load
       )}
 
       {isDeceiver && blind && (
-        <p className="mt-10 text-center text-sm text-white/50">You don&apos;t know who the other Traitors are.</p>
+        <p className="mt-10 text-center text-sm text-white/50">You don&apos;t know who the other Imposters are.</p>
       )}
 
       {!isDeceiver && (

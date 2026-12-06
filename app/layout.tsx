@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth/AuthProvider";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import NativeBridge from "./components/NativeBridge";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -24,6 +25,7 @@ export default function RootLayout({
       <body className={`${inter.variable} font-sans antialiased bg-[#F7F8FA] text-[#0B1220]`}>
         <ErrorBoundary>
           <AuthProvider>
+            <NativeBridge />
             {children}
           </AuthProvider>
         </ErrorBoundary>

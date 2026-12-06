@@ -129,12 +129,14 @@ export default function TraitorsDayLandingPage() {
     <Screen center>
       <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} />
       <div className="text-center">
-        <Eyebrow className="!text-[#E8C67A]">A game that lasts all day</Eyebrow>
-        <h1 className={`${display} mt-4 text-7xl leading-none text-white`}>
-          <span className="italic text-[#E8C67A]">Traitors</span>
+        <Eyebrow className="!text-[#7C3AED]">A game that lasts all day</Eyebrow>
+        <h1 className={`${display} mt-4 text-6xl leading-[0.95] text-white`}>
+          Day of
+          <br />
+          <span className="text-[#7C3AED]">Deception</span>
         </h1>
         <p className="mx-auto mt-5 max-w-xs text-[15px] leading-relaxed text-white/55">
-          Some of your friends are secretly Traitors. Find them before the day is out.
+          Some of your friends are secretly Imposters. Find them before the day is out.
         </p>
       </div>
 
@@ -148,7 +150,7 @@ export default function TraitorsDayLandingPage() {
                 <div
                   key={g.sessionId}
                   className={`rounded-2xl border px-4 py-3.5 ${
-                    live ? "border-[#E8C67A]/25 bg-[#E8C67A]/[0.06]" : "border-white/[0.08] bg-white/[0.03]"
+                    live ? "border-[#7C3AED]/25 bg-[#7C3AED]/[0.06]" : "border-white/[0.08] bg-[#FFFFFF]"
                   }`}
                 >
                   {confirmDelete === g.sessionId ? (
@@ -182,7 +184,7 @@ export default function TraitorsDayLandingPage() {
                           {g.status === "lobby" ? "QR & setup" : "Host screen"}
                         </Link>
                       )}
-                      <button onClick={() => open(g)} className="flex items-center gap-1 text-sm font-medium text-[#E8C67A]">
+                      <button onClick={() => open(g)} className="flex items-center gap-1 text-sm font-medium text-[#7C3AED]">
                         Open <Icon name="arrow" className="h-4 w-4" />
                       </button>
                       <button
@@ -204,7 +206,7 @@ export default function TraitorsDayLandingPage() {
       <div className="mt-10 space-y-3">
         <Link
           href="/day-of-deception/play?new=1"
-          className="flex h-14 w-full items-center justify-center rounded-2xl bg-[#E8C67A] text-base font-semibold text-[#18130A] shadow-[0_8px_30px_-12px_rgba(232,198,122,0.6)] transition-colors hover:bg-[#F1D597]"
+          className="flex h-14 w-full items-center justify-center rounded-2xl bg-[#7C3AED] text-base font-semibold text-[#FFFFFF] shadow-[0_8px_30px_-12px_rgba(124,58,237,0.6)] transition-colors hover:bg-[#6D28D9]"
         >
           Join a game
         </Link>
@@ -217,9 +219,22 @@ export default function TraitorsDayLandingPage() {
         {error && <p className="text-center text-sm text-rose-300">{error}</p>}
       </div>
 
-      <Link href="/" className="mt-12 text-center text-xs text-white/30 transition-colors hover:text-white/60">
-        All Game Night games
-      </Link>
+      <div className="mt-12 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-white/40">
+        {user && (
+          <Link href="/day-of-deception/account" className="transition-colors hover:text-white">
+            Account
+          </Link>
+        )}
+        <Link href="/privacy" className="transition-colors hover:text-white">
+          Privacy
+        </Link>
+        <Link href="/support" className="transition-colors hover:text-white">
+          Support
+        </Link>
+        <Link href="/" className="transition-colors hover:text-white">
+          All Game Night games
+        </Link>
+      </div>
     </Screen>
   );
 }

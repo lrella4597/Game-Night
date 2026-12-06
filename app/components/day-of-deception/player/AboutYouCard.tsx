@@ -61,7 +61,7 @@ export default function AboutYouCard({ sessionId, playerId, playerToken, onDone 
               value={answers[q.key] ?? ""}
               onChange={(e) => setAnswers((a) => ({ ...a, [q.key]: e.target.value }))}
               placeholder={q.placeholder}
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/30 px-3.5 py-3 text-[15px] text-white placeholder:text-white/25 focus:border-[#E8C67A]/50 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/30 px-3.5 py-3 text-[15px] text-white placeholder:text-white/25 focus:border-[#7C3AED]/50 focus:outline-none"
             />
           </label>
         ))}

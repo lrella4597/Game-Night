@@ -87,7 +87,7 @@ export async function POST(req: Request) {
 
     if (earnedDagger) {
       const { logEvent } = await import("@/lib/day-of-deception/rounds");
-      await logEvent(db, sessionId, `${player?.display_name ?? "A Traitor"} earned a double vote for finishing 3 missions.`);
+      await logEvent(db, sessionId, `${player?.display_name ?? "An Imposter"} earned a double vote for finishing 3 missions.`);
     }
     return NextResponse.json({ success: true, newTokenCount, earnedDagger });
   } catch (err) {
