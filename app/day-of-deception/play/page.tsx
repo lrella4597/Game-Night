@@ -18,6 +18,9 @@ function googleFirstName(meta: Record<string, unknown> | undefined): string {
   return full.split(" ")[0]?.slice(0, 20) ?? "";
 }
 
+// On once Sign in with Apple is set up in Supabase (see IOS-APP.md)
+const APPLE_SIGN_IN = process.env.NEXT_PUBLIC_APPLE_SIGN_IN === "true";
+
 function JoinForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -26,7 +29,7 @@ function JoinForm() {
   const needsSignIn = searchParams.get("signin") === "1";
   // Tapped "Join a game" on purpose: never bounce back into an older game
   const joinNew = searchParams.get("new") === "1";
-  const { user, loading: authLoading, signInWithGoogle, signOut } = useAuth();
+  const { user, loading: authLoading, signInWithGoogle, signInWithApple, signOut } = useAuth();
 
   const [code, setCode] = useState(prefillCode);
   const [name, setName] = useState("");
@@ -127,6 +130,13 @@ function JoinForm() {
     const { error } = await signInWithGoogle(next);
     if (error) setError(error.message);
   }
+  async function handleApple() {
+    setError(null);
+    // Come back to this page with the code still filled in
+    const next = `/day-of-deception/play${code.trim() ? `?code=${encodeURIComponent(code.trim())}` : ""}`;
+    const { error } = await signInWithApple(next);
+    if (error) setError(error.message);
+  }
 
   const codeInput = (
     <input
@@ -161,7 +171,7 @@ function JoinForm() {
             {codeInput}
             <button
               onClick={handleGoogle}
-              className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-white text-base font-semibold text-[#111] transition-colors hover:bg-white/90 active:scale-[0.98]"
+              className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl border border-white/15 bg-[#FFFFFF] text-base font-semibold text-[#111] transition-colors hover:bg-[#F1F5F9] active:scale-[0.98]"
             >
               <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
                 <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
@@ -171,6 +181,17 @@ function JoinForm() {
               </svg>
               Continue with Google
             </button>
+            {APPLE_SIGN_IN && (
+              <button
+                onClick={handleApple}
+                className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#000000] text-base font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1F2937] active:scale-[0.98]"
+              >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M16.37 12.73c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.76 2.28-1.6 2.78-.41 6.89 1.15 9.14.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.42-3.66zM14.1 5.98c.63-.77 1.06-1.83.94-2.89-.91.04-2.02.61-2.67 1.37-.58.67-1.1 1.76-.96 2.8 1.02.08 2.06-.52 2.69-1.28z" />
+              </svg>
+                Continue with Apple
+              </button>
+            )}
             <button
               onClick={() => setShowEmailSignIn(true)}
               className="w-full py-2 text-center text-sm text-white/45 hover:text-white"

@@ -211,3 +211,11 @@ body {
   --color-yellow-300: #a16207;
   color: #0f172a;
 }
+
+/* Shared pieces from the rest of the site (the sign-in window) keep their
+   normal colors when they open inside the game */
+.dod .dod-reset {
+  --color-white: #ffffff;
+  --color-black: #000000;
+  color: #0b1220;
+}

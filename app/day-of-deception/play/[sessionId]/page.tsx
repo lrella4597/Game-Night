@@ -26,6 +26,7 @@ import { Button, Icon, LoadingScreen, Screen } from "@/app/components/day-of-dec
 import AboutYouCard from "@/app/components/day-of-deception/player/AboutYouCard";
 import DayPlayerClues from "@/app/components/day-of-deception/player/DayPlayerClues";
 import { usePushNotifications } from "@/lib/usePushNotifications";
+import { buzz } from "@/lib/native";
 import { loadPlayer, clearPlayer, forgetLastSession } from "@/lib/day-of-deception/playerStorage";
 import { useGameChanges } from "@/lib/day-of-deception/useGameChanges";
 
@@ -389,6 +390,7 @@ export default function TraitorsDayPlayerPage() {
     if (!voteTarget || voteSubmitted) return;
     try {
       await controls.submitVote(voteTarget);
+      buzz("success");
       setVoteSubmitted(true);
     } catch (err) {
       console.error("Vote submission error:", err);
@@ -547,6 +549,7 @@ export default function TraitorsDayPlayerPage() {
             title={gameLength === "weekend" ? "☕ Breakfast" : "🔔 Gather round"}
             breakfast={breakfast}
             onCheckIn={async () => {
+              buzz("light");
               await playerAction("check_in");
             }}
           />

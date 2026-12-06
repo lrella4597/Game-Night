@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { buzz } from "@/lib/native";
 import { Card, Emblem, Eyebrow, Icon, LoadingScreen, Screen, display } from "../ui";
 
 interface DayPlayerRoleRevealProps {
@@ -30,7 +31,10 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, blind, load
     return (
       <Screen center>
         <button
-          onClick={() => setRevealed(true)}
+          onClick={() => {
+            buzz("heavy");
+            setRevealed(true);
+          }}
           className="group mx-auto flex w-full flex-col items-center rounded-3xl border border-white/10 bg-[#FFFFFF] px-6 py-14 transition-colors hover:bg-white/[0.05]"
         >
           <Emblem tone="gold" icon="lock" size="lg" />

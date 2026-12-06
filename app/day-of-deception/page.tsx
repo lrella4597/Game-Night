@@ -217,9 +217,22 @@ export default function TraitorsDayLandingPage() {
         {error && <p className="text-center text-sm text-rose-300">{error}</p>}
       </div>
 
-      <Link href="/" className="mt-12 text-center text-xs text-white/30 transition-colors hover:text-white/60">
-        All Game Night games
-      </Link>
+      <div className="mt-12 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-white/40">
+        {user && (
+          <Link href="/day-of-deception/account" className="transition-colors hover:text-white">
+            Account
+          </Link>
+        )}
+        <Link href="/privacy" className="transition-colors hover:text-white">
+          Privacy
+        </Link>
+        <Link href="/support" className="transition-colors hover:text-white">
+          Support
+        </Link>
+        <Link href="/" className="transition-colors hover:text-white">
+          All Game Night games
+        </Link>
+      </div>
     </Screen>
   );
 }

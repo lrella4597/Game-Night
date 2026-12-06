@@ -19,7 +19,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const { signIn, signUp, signInWithMagicLink, signInWithGoogle } = useAuth();
+  const { signIn, signUp, signInWithMagicLink, signInWithGoogle, signInWithApple } = useAuth();
 
   if (!isOpen) return null;
 
@@ -65,7 +65,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="dod-reset fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative animate-slideUp">
         <button
           onClick={onClose}
@@ -134,6 +134,28 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           </svg>
           Continue with Google
         </button>
+
+        {process.env.NEXT_PUBLIC_APPLE_SIGN_IN === "true" && (
+          <button
+            type="button"
+            onClick={async () => {
+              setError(null);
+              setLoading(true);
+              const { error } = await signInWithApple();
+              if (error) {
+                setError(error.message);
+                setLoading(false);
+              }
+            }}
+            disabled={loading}
+            className="mt-3 w-full flex items-center justify-center gap-3 py-3 px-4 bg-black hover:bg-slate-800 disabled:bg-slate-500 text-white font-semibold rounded-lg transition-all shadow-sm"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M16.37 12.73c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.76 2.28-1.6 2.78-.41 6.89 1.15 9.14.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.42-3.66zM14.1 5.98c.63-.77 1.06-1.83.94-2.89-.91.04-2.02.61-2.67 1.37-.58.67-1.1 1.76-.96 2.8 1.02.08 2.06-.52 2.69-1.28z" />
+            </svg>
+            Continue with Apple
+          </button>
+        )}
 
         <div className="relative my-4">
           <div className="absolute inset-0 flex items-center">

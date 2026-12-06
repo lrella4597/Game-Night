@@ -219,7 +219,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
 
           <div className="mt-8 flex flex-col items-center gap-6 sm:flex-row lg:items-center">
             {joinUrl && (
-              <div className="rounded-3xl bg-white p-4 shadow-[0_20px_60px_-20px_rgba(124,58,237,0.35)]">
+              <div className="rounded-3xl border border-white/10 bg-[#FFFFFF] p-4 shadow-[0_20px_60px_-20px_rgba(124,58,237,0.35)]">
                 <QRCodeSVG value={joinUrl} size={176} fgColor="#0F172A" bgColor="#ffffff" level="M" />
               </div>
             )}

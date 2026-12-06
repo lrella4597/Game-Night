@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { APP_SCHEME, isNativeApp, openNativeSignIn } from "@/lib/native";
 import type { User, Session, AuthError } from "@supabase/supabase-js";
 
 interface AuthContextType {
@@ -14,6 +15,8 @@ interface AuthContextType {
   signInWithMagicLink: (email: string) => Promise<{ error: AuthError | null }>;
   /** next: path to return to after sign-in (defaults to the current page) */
   signInWithGoogle: (next?: string) => Promise<{ error: AuthError | null }>;
+  /** Sign in with Apple. Same as Google; required by the App Store */
+  signInWithApple: (next?: string) => Promise<{ error: AuthError | null }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -90,23 +93,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error };
   };
 
-  const signInWithGoogle = async (next?: string) => {
+  // Google and Apple. In a browser: the normal redirect. In the iPhone app:
+  // Safari's secure sheet, then back to the app through its link scheme
+  // (Google refuses to sign in inside an app's web view).
+  const signInWithProvider = async (provider: "google" | "apple", next?: string) => {
     const returnTo = next ?? `${window.location.pathname}${window.location.search}`;
-    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(returnTo)}`;
+    const native = isNativeApp();
+    const redirectTo = native
+      ? `${APP_SCHEME}://auth?next=${encodeURIComponent(returnTo)}`
+      : `${window.location.origin}/auth/callback?next=${encodeURIComponent(returnTo)}`;
     if (AUTH_DEBUG) {
-      console.log('[Auth] signInWithGoogle redirectTo:', redirectTo);
+      console.log(`[Auth] ${provider} redirectTo:`, redirectTo);
     }
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo,
-      },
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo, skipBrowserRedirect: native },
     });
+    if (native && !error && data?.url) await openNativeSignIn(data.url);
     if (AUTH_DEBUG && error) {
-      console.log('[Auth] signInWithGoogle error:', error.message);
+      console.log(`[Auth] ${provider} error:`, error.message);
     }
     return { error };
   };
+
+  const signInWithGoogle = (next?: string) => signInWithProvider("google", next);
+  const signInWithApple = (next?: string) => signInWithProvider("apple", next);
 
   const value = {
     user,
@@ -117,6 +128,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     signOut,
     signInWithMagicLink,
     signInWithGoogle,
+    signInWithApple,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
