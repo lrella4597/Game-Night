@@ -460,7 +460,7 @@ export default function TraitorsDayPlayerPage() {
           steps: [
             "You see your role once, at the start. After that the game never shows it again",
             "Your screen looks the same as everyone's. Anything private is under My secret, which hides itself after 30 seconds",
-            "Showing someone your phone proves nothing: a Traitor can make theirs look exactly like a Faithful's",
+            "Never show anyone your phone, and never ask to see theirs",
           ],
         },
         {

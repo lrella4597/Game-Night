@@ -64,7 +64,7 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, blind, load
         </p>
         <p className="mx-auto mt-4 max-w-xs text-[13px] leading-relaxed text-white/45">
           {isDeceiver
-            ? "Remember it. If anyone asks to see your phone, My secret has a button that makes it look exactly like a Faithful's."
+            ? "Remember it. After the day begins it's never shown again. Never show anyone your phone."
             : "Remember it. After the day begins it's never shown again, so nobody can prove anything by showing a phone."}
         </p>
       </div>

@@ -52,21 +52,6 @@ interface Props {
 // Closes by itself so a phone left on the table doesn't give anyone away
 const AUTO_HIDE_MS = 30_000;
 
-// "Look Faithful": for this long a Traitor's My secret is identical to a
-// Faithful's, with no way to switch it back. So "show me your phone" proves
-// nothing about anyone, and there's no point asking.
-const COVER_MS = 3 * 60 * 1000;
-const coverKey = (sessionId: string) => `day-of-deception-cover-until-${sessionId}`;
-
-function readCover(sessionId: string): number {
-  try {
-    const until = Number(localStorage.getItem(coverKey(sessionId)) || 0);
-    return until > Date.now() ? until : 0;
-  } catch {
-    return 0;
-  }
-}
-
 /**
  * Everything secret, behind one button that looks the same for every player.
  * Nothing role-specific is ever on the main screen, and once the game has
@@ -76,21 +61,6 @@ function readCover(sessionId: string): number {
 export default function DayPlayerSecrets(props: Props) {
   const [open, setOpen] = useState(false);
   const [touched, setTouched] = useState(0);
-  const [coverUntil, setCoverUntil] = useState(0);
-
-  useEffect(() => {
-    if (!coverUntil) return;
-    const t = setTimeout(() => setCoverUntil(0), Math.max(0, coverUntil - Date.now()));
-    return () => clearTimeout(t);
-  }, [coverUntil]);
-
-  function startCover() {
-    const until = Date.now() + COVER_MS;
-    try {
-      localStorage.setItem(coverKey(props.sessionId), String(until));
-    } catch {}
-    setCoverUntil(until);
-  }
 
   useEffect(() => {
     if (!open) return;
@@ -108,11 +78,7 @@ export default function DayPlayerSecrets(props: Props) {
   return (
     <>
       <button
-        onClick={() => {
-          // Re-read each time it opens, so the cover ends on time
-          setCoverUntil(readCover(props.sessionId));
-          setOpen(true);
-        }}
+        onClick={() => setOpen(true)}
         className="mb-6 flex w-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.035] px-4 py-3.5 text-left transition-colors hover:bg-white/[0.06]"
       >
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] text-white/70">
@@ -137,7 +103,7 @@ export default function DayPlayerSecrets(props: Props) {
                 Hide
               </Button>
             </div>
-            <SecretBody {...props} covered={coverUntil > 0} onCover={startCover} />
+            <SecretBody {...props} />
             <p className="mt-8 text-center text-[11px] text-white/30">Hides by itself after 30 seconds.</p>
           </div>
         </div>
@@ -157,11 +123,8 @@ function SecretBody({
   eliminated,
   onCompleteMission,
   onAction,
-  covered,
-  onCover,
-}: Props & { covered: boolean; onCover: () => void }) {
-  // While covered, a Traitor's screen is a Faithful's screen
-  const isTraitor = role === "traitor" && !covered;
+}: Props) {
+  const isTraitor = role === "traitor";
   const offered = !!extras.recruitOffer && role !== "traitor";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -310,16 +273,6 @@ function SecretBody({
             <TraitorMissions missions={missions} onCompleteMission={onCompleteMission} />
           </div>
 
-          <Card className="p-5">
-            <Eyebrow>Someone wants to see your phone?</Eyebrow>
-            <p className="mt-2 text-sm text-white/60">
-              Tap this first. For 3 minutes this screen looks exactly like a Faithful&apos;s, and there&apos;s no way to
-              switch it back early. Your missions keep their timers.
-            </p>
-            <Button size="sm" variant="secondary" className="mt-3" onClick={onCover}>
-              Look Faithful for 3 minutes
-            </Button>
-          </Card>
         </>
       )}
 
