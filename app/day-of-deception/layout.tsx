@@ -3,12 +3,12 @@ import Link from "next/link";
 import { Icon } from "@/app/components/day-of-deception/ui";
 
 export const metadata: Metadata = {
-  title: "Traitors",
+  title: "Day of Deception",
   description: "All-day social deduction event",
   // iPhone home screen app: full screen, own icon and name
   appleWebApp: {
     capable: true,
-    title: "Traitors",
+    title: "Day of Deception",
     statusBarStyle: "default",
   },
   icons: {
@@ -31,7 +31,7 @@ export default function TraitorsDayLayout({ children }: { children: React.ReactN
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0F172A] text-[#FFFFFF]">
               <Icon name="mask" className="h-4 w-4" />
             </span>
-            <span className="text-[17px] font-bold tracking-tight leading-none">Traitors</span>
+            <span className="text-[17px] font-bold tracking-tight leading-none">Day of Deception</span>
           </Link>
           <Link
             href="/day-of-deception"

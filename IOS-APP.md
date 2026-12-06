@@ -20,16 +20,15 @@ Apple also requires these, which are now in the site:
 
 ---
 
-## 1. Decide the name (before anything else)
+## 1. The name
 
-"Traitors" is the TV show's trademark, so it can't be the App Store name, and
-Apple may also reject it inside the app (guideline 5.2). Pick a name, then
-change it in:
+The app is called **Day of Deception**. "Traitors" is the TV show's trademark,
+so it can't be the App Store name. The name is set in:
 
 - `capacitor.config.ts`: `appName`
 - `ios/App/App/Info.plist`: `CFBundleDisplayName`
 - `lib/support.ts`: `APP_NAME`
-- The in-game header (`app/day-of-deception/layout.tsx`), if the game itself is renamed
+- The in-game header (`app/day-of-deception/layout.tsx`) and home page title
 
 The bundle ID `com.gamenightapp.traitors` works fine as is, since nobody sees
 it. If you change it, change it everywhere it appears: `capacitor.config.ts`,

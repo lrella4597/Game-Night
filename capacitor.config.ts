@@ -9,7 +9,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // Apple Developer account, and appName to the name on the home screen.
 const config: CapacitorConfig = {
   appId: "com.gamenightapp.traitors",
-  appName: "Game Night",
+  appName: "Day of Deception",
   // Shown only when the site can't be reached (no signal)
   webDir: "native/www",
   server: {
@@ -18,7 +18,6 @@ const config: CapacitorConfig = {
   },
   ios: {
     contentInset: "never",
-    scheme: "Game Night",
   },
   plugins: {
     PushNotifications: {

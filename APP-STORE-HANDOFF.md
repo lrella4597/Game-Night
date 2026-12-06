@@ -1,4 +1,4 @@
-# Handoff: get the Game Night iPhone app into TestFlight and the App Store
+# Handoff: get the Day of Deception iPhone app into TestFlight and the App Store
 
 You're helping Luke publish an iPhone app. All the code is done and in the
 GitHub repo `lrella4597/Game-Night`. Your job is the account and dashboard
@@ -34,9 +34,9 @@ invent a different one.
 
 ## Step 0. Before you start 👤 LUKE
 
-1. **Pick the app name.** Not "Traitors": that's the TV show's trademark and
-   Apple will reject it. Once he's decided, Luke tells Claude the name; Claude
-   changes it in the code.
+1. **App name: Day of Deception** (decided, already in the code). Subtitle
+   idea: "A party game of secret traitors". Never use "Traitors" as the name:
+   it's the TV show's trademark.
 2. **Pick the support email** people can write to (it's shown publicly).
 3. **Tell Claude "ship"**, so the website has the app's sign-in, account and
    privacy pages live. The app loads the live site, so this has to happen
@@ -57,17 +57,17 @@ invent a different one.
 At <https://developer.apple.com/account/resources>:
 
 1. **Identifiers → +** → App IDs → App.
-   - Description: the app name. Bundle ID: Explicit, `com.gamenightapp.traitors`.
+   - Description: Day of Deception. Bundle ID: Explicit, `com.gamenightapp.traitors`.
    - Capabilities: tick **Push Notifications** and **Sign in with Apple**. Save.
 2. **Identifiers → +** → Services IDs.
-   - Description: "<app name> sign in". Identifier: `com.gamenightapp.traitors.signin`.
+   - Description: "Day of Deception sign in". Identifier: `com.gamenightapp.traitors.signin`.
    - After saving, open it, tick **Sign in with Apple**, click **Configure**:
      - Primary App ID: the one from 2.1.
      - Domains: the Supabase project domain, e.g. `abcd1234.supabase.co`
        (find it in step 3: Supabase → Project Settings → API → Project URL).
      - Return URL: `https://abcd1234.supabase.co/auth/v1/callback` (same domain).
 3. **Keys → +**.
-   - Name: "<app name> push and sign in". Tick **Apple Push Notifications
+   - Name: "Day of Deception push and sign in". Tick **Apple Push Notifications
      service (APNs)** and **Sign in with Apple** (configure it with the App ID
      from 2.1).
    - **👤 LUKE:** clicks Download. The `.p8` file can only be downloaded
@@ -119,7 +119,7 @@ join page signed in. If it fails, re-check step 2.2 and step 3.
 
 At <https://appstoreconnect.apple.com> → **Apps → + → New App**:
 
-- Platform: iOS. Name: the name from step 0. Language: English (U.S.).
+- Platform: iOS. Name: Day of Deception. Language: English (U.S.).
 - Bundle ID: `com.gamenightapp.traitors`. SKU: `gamenight-ios-1`.
 - User access: Full Access.
 

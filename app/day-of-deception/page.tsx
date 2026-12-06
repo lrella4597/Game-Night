@@ -130,8 +130,10 @@ export default function TraitorsDayLandingPage() {
       <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} />
       <div className="text-center">
         <Eyebrow className="!text-[#7C3AED]">A game that lasts all day</Eyebrow>
-        <h1 className={`${display} mt-4 text-7xl leading-none text-white`}>
-          <span className="text-[#7C3AED]">Traitors</span>
+        <h1 className={`${display} mt-4 text-6xl leading-[0.95] text-white`}>
+          Day of
+          <br />
+          <span className="text-[#7C3AED]">Deception</span>
         </h1>
         <p className="mx-auto mt-5 max-w-xs text-[15px] leading-relaxed text-white/55">
           Some of your friends are secretly Traitors. Find them before the day is out.
