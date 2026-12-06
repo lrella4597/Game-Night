@@ -6,10 +6,12 @@ import { Card, Emblem, Eyebrow, Icon, LoadingScreen, Screen, display } from "../
 interface DayPlayerRoleRevealProps {
   role: "traitor" | "faithful" | null;
   fellowDeceivers: { id: string; displayName: string }[];
+  /** A Traitor in a game where Traitors aren't told who each other are */
+  blind?: boolean;
   loading: boolean;
 }
 
-export default function DayPlayerRoleReveal({ role, fellowDeceivers, loading }: DayPlayerRoleRevealProps) {
+export default function DayPlayerRoleReveal({ role, fellowDeceivers, blind, loading }: DayPlayerRoleRevealProps) {
   // Tap to reveal, so nobody glances at your screen first
   const [revealed, setRevealed] = useState(false);
 
@@ -34,6 +36,9 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, loading }: 
           <Emblem tone="gold" icon="lock" size="lg" />
           <p className={`${display} mt-6 text-4xl text-white`}>Your role is ready</p>
           <p className="mt-2 text-sm text-white/50">Check nobody&apos;s looking, then tap to reveal.</p>
+          <p className="mt-2 max-w-xs text-xs leading-relaxed text-white/35">
+            This is the only time you can see it. Once the day begins, the game never shows your role again.
+          </p>
           <span className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#E8C67A] px-5 py-2.5 text-sm font-semibold text-[#18130A]">
             Reveal my role
           </span>
@@ -55,7 +60,12 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, loading }: 
         <p className="mx-auto mt-5 max-w-xs text-[15px] leading-relaxed text-white/65">
           {isDeceiver
             ? "Your missions and murders are all under My secret once the day starts. Never leave it open."
-            : "Win events for clues. Watch who does what the clues describe. Banish the Traitors at the Roundtable."}
+            : "Watch who does what the clues describe. Banish the Traitors at the Roundtable."}
+        </p>
+        <p className="mx-auto mt-4 max-w-xs text-[13px] leading-relaxed text-white/45">
+          {isDeceiver
+            ? "Remember it. If anyone asks to see your phone, My secret has a button that makes it look exactly like a Faithful's."
+            : "Remember it. After the day begins it's never shown again, so nobody can prove anything by showing a phone."}
         </p>
       </div>
 
@@ -71,6 +81,10 @@ export default function DayPlayerRoleReveal({ role, fellowDeceivers, loading }: 
             ))}
           </ul>
         </Card>
+      )}
+
+      {isDeceiver && blind && (
+        <p className="mt-10 text-center text-sm text-white/50">You don&apos;t know who the other Traitors are.</p>
       )}
 
       {!isDeceiver && (

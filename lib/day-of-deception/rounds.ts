@@ -76,6 +76,68 @@ export async function openMurder(db: Db, sessionId: string, gs: Row, players: Ro
   return null;
 }
 
+// Recap lines the timer looks for, to know when something happened
+export const MURDER_LOG_MARK = "in plain sight";
+export const BREAKFAST_LOG = "Everyone was called together.";
+
+/** When the newest recap line containing `mark` was written, or null. */
+export async function lastLogAt(db: Db, sessionId: string, mark: string): Promise<number | null> {
+  try {
+    const { data } = await db
+      .from("traitors_day_log")
+      .select("created_at")
+      .eq("session_id", sessionId)
+      .ilike("text", `%${mark}%`)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    return data?.created_at ? new Date(data.created_at).getTime() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The murder's done: call everyone together to check in. The host can do it,
+ * and in a one-day game the timer does it by itself a few minutes after the
+ * murder. Returns an error message, or null when breakfast was called.
+ */
+export async function callBreakfast(db: Db, session: Row, gs: Row, players: Row[]): Promise<string | null> {
+  const sessionId = session.id as string;
+  if (gs.murder_status !== "chosen" || !gs.murder_victim_id) return "The Traitors haven't done it yet";
+  if (players.find((p) => p.id === gs.murder_victim_id)?.shield) {
+    // They won a shield after being got: the Traitors have to do it again
+    await setState(db, sessionId, { murder_status: "open", murder_victim_id: null, murder_by_id: null });
+    return "That player has the shield now. The Traitors have to get someone else";
+  }
+  // Only one caller wins if the host and the timer both try
+  const { data: claimed } = await db
+    .from("traitors_day_game_state")
+    .update({ murder_status: "breakfast", last_action: "breakfast", updated_at: new Date().toISOString() })
+    .eq("session_id", sessionId)
+    .eq("murder_status", "chosen")
+    .select("session_id");
+  if (!claimed || claimed.length === 0) return null;
+  await logEvent(db, sessionId, BREAKFAST_LOG, gs.round_number);
+  await sendPushToSession(db, sessionId, {
+    title: session.game_length === "weekend" ? "☕ Breakfast" : "🔔 Gather round",
+    body: "Open the game and check in. Someone won't make it.",
+    tag: "breakfast",
+  }).catch(() => {});
+  return null;
+}
+
+/** Breakfast has waited long enough for stragglers: reveal the victim. */
+export async function forceFinishBreakfast(db: Db, sessionId: string, gs: Row, players: Row[]) {
+  const { data: claimed } = await db
+    .from("traitors_day_game_state")
+    .update({ murder_status: "revealing" })
+    .eq("session_id", sessionId)
+    .eq("murder_status", "breakfast")
+    .select("session_id");
+  if (claimed && claimed.length > 0) await completeMurder(db, sessionId, gs, players);
+}
+
 /** Breakfast is over (or the host skipped it): the victim is out. */
 export async function completeMurder(db: Db, sessionId: string, gs: Row, players: Row[]) {
   const victim = players.find((p) => p.id === gs.murder_victim_id);

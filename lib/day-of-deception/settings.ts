@@ -123,3 +123,51 @@ export function settingPack(setting: GameSetting): { missions: MissionPackItem[]
     })),
   };
 }
+
+// ── Game mode ────────────────────────────────────────────────────────────────
+//   classic:   events through the day (the host runs them), missions between
+//   freestyle: no events. The game runs itself: Traitors get a mission every
+//              15 minutes, and the missions are the kind that look suspicious.
+// Saved inside context_summary so it needs no database change.
+export type GameMode = "classic" | "freestyle";
+
+export const FREESTYLE_CADENCE_MIN = 15;
+
+export function gameMode(session: { context_summary?: unknown } | null | undefined): GameMode {
+  const mode = (session?.context_summary as { mode?: string } | null | undefined)?.mode;
+  return mode === "freestyle" ? "freestyle" : "classic";
+}
+
+// Work anywhere, take a minute, and look shifty to anyone paying attention.
+// Never about "fellow Traitors", so they also work when Traitors don't know
+// each other.
+const FREESTYLE: M[] = [
+  ["Whisper something in another player's ear, then both of you look at a third player", "sneaky"],
+  ["Get another player to step away with you for a private word. Come back separately", "sneaky"],
+  ["Ask another player, loud enough to be overheard, 'did you tell anyone?'", "conversational"],
+  ["Look at your phone, look up at another player, look back down. Do it twice to the same player", "sneaky"],
+  ["Tell two players, separately, that they're the only one you trust", "conversational"],
+  ["Accuse another player of being a Traitor to their face, then laugh it off", "social"],
+  ["Leave the group for two minutes without telling anyone where you're going", "sneaky"],
+  ["Hand another player something small (a napkin, a coin, a bottle cap) and say 'keep this safe'", "sneaky"],
+  ["Wink at another player while a third player is watching", "sneaky"],
+  ["Get another player to say the words 'I'm Faithful' out loud", "conversational"],
+  ["Stand right behind another player for a full minute without talking to them", "sneaky"],
+  ["Start a rumour that another player was acting strange earlier. Get one player to repeat it", "conversational"],
+  ["Type on your phone while watching another player, until they notice", "sneaky"],
+  ["Get two players arguing about which of them is more suspicious", "social"],
+  ["Say 'that's exactly what a Traitor would say' in a conversation", "conversational"],
+  ["Ask another player who they're voting for, nod slowly, and walk away without answering back", "conversational"],
+  ["Tap another player on the far shoulder so they look the wrong way, and deny it", "sneaky"],
+  ["Say another player's name mid-conversation, stop, and say 'never mind'", "conversational"],
+  ["Stick up for a player nobody has accused of anything yet", "social"],
+  ["Get another player to swap places with you, and don't say why", "social"],
+  ["Cover your phone screen with your hand when another player walks past", "sneaky"],
+  ["Tell another player 'I know what you did' and refuse to explain for a full minute", "conversational"],
+  ["Get another player to make a pinky promise with you where others can see", "social"],
+  ["Follow another player when they get up, then act like you were going that way anyway", "sneaky"],
+];
+
+export const FREESTYLE_MISSIONS: { text: string; category: MissionPackItem["category"] }[] = FREESTYLE.map(
+  ([text, category]) => ({ text, category })
+);

@@ -4,6 +4,7 @@ import { dataClient } from "@/lib/supabase/admin";
 import { sendPushToPlayer, sendPushToSession } from "@/lib/push";
 import {
   afterReveal,
+  callBreakfast,
   completeMurder,
   finishGame,
   logEvent,
@@ -20,6 +21,7 @@ import {
 //   murder_open      round 1's murder (later rounds open by themselves)
 //   murder_cancel    call it off
 //   breakfast        the murder's done: everyone checks in, then it's revealed
+//                    (one-day games call it by themselves; see the tick route)
 //   breakfast_now    reveal without waiting for every check-in
 //   endgame_resolve  settle the endgame vote with whoever has voted
 //   pause / resume   Good night / Good morning: no missions or mission timers overnight
@@ -120,19 +122,8 @@ export async function POST(req: Request) {
       }
 
       case "breakfast": {
-        if (gs.murder_status !== "chosen" || !gs.murder_victim_id) return fail("The Traitors haven't done it yet");
-        if (players.find((p) => p.id === gs.murder_victim_id)?.shield) {
-          // They won a shield after being got: the Traitors have to do it again
-          await setState({ murder_status: "open", murder_victim_id: null, murder_by_id: null });
-          return fail("That player has the shield now. The Traitors have to get someone else");
-        }
-        await setState({ murder_status: "breakfast", last_action: "breakfast" });
-        await sendPushToSession(db, sessionId, {
-          title: session.game_length === "weekend" ? "☕ Breakfast" : "🔔 Gather round",
-          body: "Open the game and check in. Someone won't make it.",
-          tag: "breakfast",
-        }).catch(() => {});
-        return ok();
+        const error = await callBreakfast(db, session, gs, players);
+        return error ? fail(error) : ok();
       }
 
       case "breakfast_now": {

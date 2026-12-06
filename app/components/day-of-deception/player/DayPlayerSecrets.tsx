@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Avatar, Button, Card, Eyebrow, Icon, display } from "../ui";
+import { Avatar, Button, Card, Eyebrow, Icon } from "../ui";
 import { TraitorMissions } from "./DayPlayerFreeplay";
 import type { DayMission } from "@/lib/day-of-deception/types";
 
@@ -52,13 +52,45 @@ interface Props {
 // Closes by itself so a phone left on the table doesn't give anyone away
 const AUTO_HIDE_MS = 30_000;
 
+// "Look Faithful": for this long a Traitor's My secret is identical to a
+// Faithful's, with no way to switch it back. So "show me your phone" proves
+// nothing about anyone, and there's no point asking.
+const COVER_MS = 3 * 60 * 1000;
+const coverKey = (sessionId: string) => `day-of-deception-cover-until-${sessionId}`;
+
+function readCover(sessionId: string): number {
+  try {
+    const until = Number(localStorage.getItem(coverKey(sessionId)) || 0);
+    return until > Date.now() ? until : 0;
+  } catch {
+    return 0;
+  }
+}
+
 /**
- * Your role and everything secret, behind one button that looks the same for
- * every player. Nothing role-specific is ever on the main screen.
+ * Everything secret, behind one button that looks the same for every player.
+ * Nothing role-specific is ever on the main screen, and once the game has
+ * started the role itself is never shown again: you see it once, at the
+ * reveal.
  */
 export default function DayPlayerSecrets(props: Props) {
   const [open, setOpen] = useState(false);
   const [touched, setTouched] = useState(0);
+  const [coverUntil, setCoverUntil] = useState(0);
+
+  useEffect(() => {
+    if (!coverUntil) return;
+    const t = setTimeout(() => setCoverUntil(0), Math.max(0, coverUntil - Date.now()));
+    return () => clearTimeout(t);
+  }, [coverUntil]);
+
+  function startCover() {
+    const until = Date.now() + COVER_MS;
+    try {
+      localStorage.setItem(coverKey(props.sessionId), String(until));
+    } catch {}
+    setCoverUntil(until);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -76,7 +108,11 @@ export default function DayPlayerSecrets(props: Props) {
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          // Re-read each time it opens, so the cover ends on time
+          setCoverUntil(readCover(props.sessionId));
+          setOpen(true);
+        }}
         className="mb-6 flex w-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.035] px-4 py-3.5 text-left transition-colors hover:bg-white/[0.06]"
       >
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] text-white/70">
@@ -84,7 +120,7 @@ export default function DayPlayerSecrets(props: Props) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-medium text-white">My secret</span>
-          <span className="block text-xs text-white/45">Your role and anything only you should see. Check nobody&apos;s looking.</span>
+          <span className="block text-xs text-white/45">Anything only you should see. Check nobody&apos;s looking.</span>
         </span>
         <Icon name="arrow" className="h-4 w-4 text-white/40" />
       </button>
@@ -101,7 +137,7 @@ export default function DayPlayerSecrets(props: Props) {
                 Hide
               </Button>
             </div>
-            <SecretBody {...props} />
+            <SecretBody {...props} covered={coverUntil > 0} onCover={startCover} />
             <p className="mt-8 text-center text-[11px] text-white/30">Hides by itself after 30 seconds.</p>
           </div>
         </div>
@@ -121,8 +157,12 @@ function SecretBody({
   eliminated,
   onCompleteMission,
   onAction,
-}: Props) {
-  const isTraitor = role === "traitor";
+  covered,
+  onCover,
+}: Props & { covered: boolean; onCover: () => void }) {
+  // While covered, a Traitor's screen is a Faithful's screen
+  const isTraitor = role === "traitor" && !covered;
+  const offered = !!extras.recruitOffer && role !== "traitor";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [truthPicks, setTruthPicks] = useState<string[]>([]);
@@ -151,35 +191,19 @@ function SecretBody({
 
   return (
     <div className="mt-6 space-y-5">
-      <div className="text-center">
-        <span
-          className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${
-            isTraitor ? "bg-rose-500/15 text-rose-300" : "bg-emerald-500/15 text-emerald-300"
-          }`}
-        >
-          <Icon name={isTraitor ? "dagger" : "shield"} className="h-7 w-7" />
-        </span>
-        <h2 className={`${display} mt-4 text-4xl ${isTraitor ? "text-rose-200" : "text-emerald-200"}`}>
-          {isTraitor ? "You are a Traitor" : "You are Faithful"}
-        </h2>
-        {isTraitor && fellowTraitors.length > 0 && (
-          <p className="mt-2 text-sm text-white/55">
-            With{" "}
-            {fellowTraitors
-              .map((t) => `${t.displayName}${t.eliminated ? ` (${t.eliminated})` : ""}`)
-              .join(", ")}
-          </p>
-        )}
-        {isTraitor && extras.blind && (
-          <p className="mt-2 text-sm text-white/55">You don&apos;t know who the other Traitors are. Work it out.</p>
-        )}
-        {eliminated && <p className="mt-2 text-sm text-white/45">You&apos;re out of the game.</p>}
-      </div>
+      {isTraitor && (fellowTraitors.length > 0 || extras.blind) && (
+        <p className="text-sm text-white/55">
+          {extras.blind
+            ? "You don't know who the other Traitors are. Work it out."
+            : `With ${fellowTraitors.map((t) => `${t.displayName}${t.eliminated ? ` (${t.eliminated})` : ""}`).join(", ")}`}
+        </p>
+      )}
+      {eliminated && <p className="text-sm text-white/45">You&apos;re out of the game.</p>}
 
       {error && <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{error}</p>}
 
       {/* The Traitors want you */}
-      {extras.recruitOffer && !isTraitor && !eliminated && (
+      {offered && !eliminated && (
         <Card tone="deceiver" className="p-5">
           <Eyebrow className="!text-rose-300/90">An offer</Eyebrow>
           <p className="mt-3 text-[17px] leading-snug text-white">The Traitors want you to join them.</p>
@@ -198,10 +222,10 @@ function SecretBody({
         </Card>
       )}
 
-      {!isTraitor && !extras.recruitOffer && (
+      {!isTraitor && !offered && (
         <Card className="p-5">
           <p className="text-[15px] leading-relaxed text-white/70">
-            No missions for you. Read your clues, then watch who does those things. Trust carefully.
+            Nothing here right now. Anything that&apos;s only for you will show up on this screen.
           </p>
         </Card>
       )}
@@ -285,6 +309,17 @@ function SecretBody({
             <Eyebrow className="mb-3 !text-rose-300/80">Your missions</Eyebrow>
             <TraitorMissions missions={missions} onCompleteMission={onCompleteMission} />
           </div>
+
+          <Card className="p-5">
+            <Eyebrow>Someone wants to see your phone?</Eyebrow>
+            <p className="mt-2 text-sm text-white/60">
+              Tap this first. For 3 minutes this screen looks exactly like a Faithful&apos;s, and there&apos;s no way to
+              switch it back early. Your missions keep their timers.
+            </p>
+            <Button size="sm" variant="secondary" className="mt-3" onClick={onCover}>
+              Look Faithful for 3 minutes
+            </Button>
+          </Card>
         </>
       )}
 

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getRandomMission } from "@/lib/day-of-deception/missions";
 import { sendPushToPlayer } from "@/lib/push";
+import { FREESTYLE_MISSIONS, gameMode } from "@/lib/day-of-deception/settings";
 
 export interface SentMission {
   missionId: string;
@@ -13,6 +14,7 @@ interface SessionRow {
   id: string;
   mission_pack?: { text: string; category: string }[] | null;
   traitors_know_each_other?: boolean | null;
+  context_summary?: unknown;
 }
 
 /**
@@ -63,7 +65,9 @@ export async function sendMission(
     excludeTexts.push(...MISSION_TEMPLATES.filter((m) => /fellow traitor/i.test(m.text)).map((m) => m.text));
   }
   let mission: { text: string; category: string };
-  const customPack = session.mission_pack;
+  const freestyle = gameMode(session) === "freestyle";
+  // Freestyle: the sketchy list, plus whatever was written for this place
+  const customPack = freestyle ? [...FREESTYLE_MISSIONS, ...(session.mission_pack ?? [])] : session.mission_pack;
   if (customPack && customPack.length > 0) {
     const unused = customPack.filter((m) => !excludeTexts.includes(m.text));
     const pool = unused.length > 0 ? unused : customPack;

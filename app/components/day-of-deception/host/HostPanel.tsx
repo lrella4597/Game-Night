@@ -15,6 +15,7 @@ interface HostState {
   paused: boolean;
   joinCode: string;
   settingChosen: boolean;
+  mode?: "classic" | "freestyle";
   eventNames: string[];
   currentEvent: string | null;
   timerEndsAt: number | null;
@@ -201,7 +202,15 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
 
       {(state.phase === "freeplay" || state.phase === "event_active") && (
         <>
-          {state.phase === "freeplay" ? (
+          {state.mode === "freestyle" ? (
+            <Card className="p-4">
+              <p className="text-[15px] font-medium text-white">Freestyle: the game runs itself</p>
+              <p className="mt-1 text-sm text-white/55">
+                No events. Traitors get a new mission every 15 minutes, and everyone is called together by themselves
+                after each murder. Start the Roundtable when you want a vote.
+              </p>
+            </Card>
+          ) : state.phase === "freeplay" ? (
             <Card className="p-4">
               <p className="text-[15px] font-medium text-white">Event</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
@@ -299,15 +308,27 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
               </>
             ) : state.murder.status === "chosen" ? (
               <>
-                <p className="mt-1 text-sm text-white/55">It&apos;s done. Call breakfast when everyone&apos;s together.</p>
-                <Button full variant="danger" className="mt-3" disabled={b("bfast")} onClick={() => run("bfast", () => controls.hostAction("breakfast"))}>
-                  ☕ Call breakfast
+                <p className="mt-1 text-sm text-white/55">
+                  {state.gameLength === "weekend"
+                    ? "It's done. Call breakfast when everyone's together."
+                    : "It's done. Everyone gets called together by themselves, 5 to 10 minutes after the murder. You don't need to do anything."}
+                </p>
+                <Button
+                  full={state.gameLength === "weekend"}
+                  size={state.gameLength === "weekend" ? undefined : "sm"}
+                  variant={state.gameLength === "weekend" ? "danger" : "ghost"}
+                  className="mt-3"
+                  disabled={b("bfast")}
+                  onClick={() => run("bfast", () => controls.hostAction("breakfast"))}
+                >
+                  {state.gameLength === "weekend" ? "☕ Call breakfast" : "Call everyone together now"}
                 </Button>
               </>
             ) : state.murder.status === "breakfast" || state.murder.status === "revealing" ? (
               <>
                 <p className="mt-1 text-sm text-white/55">
-                  Breakfast: waiting on {state.breakfastWaiting ?? 0} to check in. The victim is revealed once everyone has.
+                  Waiting on {state.breakfastWaiting ?? 0} to check in. The victim is revealed once everyone has, or after
+                  10 minutes.
                 </p>
                 <Button size="sm" variant="ghost" className="mt-2" disabled={b("bnow")} onClick={() => run("bnow", () => controls.hostAction("breakfast_now"))}>
                   Reveal now

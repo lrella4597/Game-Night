@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { dataClient } from "@/lib/supabase/admin";
 import { EVENT_TEMPLATES } from "@/lib/day-of-deception/events";
+import { gameMode } from "@/lib/day-of-deception/settings";
 
 // What the host needs to run the game. Spoiler-free, because the host is
 // usually playing too: no roles (except a banished player's, once they've
@@ -43,6 +44,7 @@ export async function GET(req: Request) {
       phase,
       round: gs?.round_number ?? 1,
       gameLength: session.game_length === "weekend" ? "weekend" : "day",
+      mode: gameMode(session),
       paused: !!session.missions_paused,
       joinCode: session.join_code,
       // Where the host said they're playing, or a custom pack: ready to start

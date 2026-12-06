@@ -17,7 +17,9 @@ export async function POST(req: Request) {
 
     // keepPack: only the context changes (the host picked where they're
     // playing after Customize Today already wrote a pack)
-    const { sessionId, missionPack, eventPack, contextSummary, keepPack } =
+    // mode: "classic" | "freestyle", kept inside context_summary. Sent on its
+    // own it changes nothing else.
+    const { sessionId, missionPack, eventPack, contextSummary: incomingContext, keepPack: keepPackFlag, mode } =
       await req.json();
 
     if (!sessionId) {
@@ -30,13 +32,22 @@ export async function POST(req: Request) {
     // Verify host owns session
     const { data: session } = await db
       .from("traitors_day_sessions")
-      .select("id, host_id")
+      .select("id, host_id, context_summary")
       .eq("id", sessionId)
       .single();
 
     if (!session || session.host_id !== user.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
+
+    const existing = (session.context_summary as Record<string, unknown> | null) ?? {};
+    const modeOnly = incomingContext === undefined && missionPack === undefined && eventPack === undefined;
+    const keepPack = keepPackFlag || modeOnly;
+    const newMode = mode === "freestyle" || mode === "classic" ? mode : existing.mode;
+    const contextSummary = {
+      ...(incomingContext ?? existing),
+      ...(newMode ? { mode: newMode } : {}),
+    };
 
     const { error } = await db
       .from("traitors_day_sessions")

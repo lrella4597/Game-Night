@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { dataClient } from "@/lib/supabase/admin";
 import { verifyPlayer } from "@/lib/day-of-deception/playerAuth";
 import { EVENT_TEMPLATES } from "@/lib/day-of-deception/events";
+import { gameMode } from "@/lib/day-of-deception/settings";
 
 // Snapshot of the game for one player, so a phone that was closed or asleep
 // can pick up exactly where the game is now instead of waiting in the lobby
@@ -23,14 +24,22 @@ export async function GET(req: Request) {
     const auth = await verifyPlayer(supabase, sessionId, playerId, token);
     if (!auth.ok) return auth.response;
 
-    const [{ data: session }, { data: gs }, { data: rows }, { data: authData }] = await Promise.all([
+    const [{ data: session, error: sessionError }, { data: gs }, { data: rows, error: rowsError }, { data: authData }] = await Promise.all([
       // "*" everywhere so a column missing from the live database can't make
       // the whole query fail
-      db.from("traitors_day_sessions").select("*").eq("id", sessionId).single(),
-      db.from("traitors_day_game_state").select("*").eq("session_id", sessionId).single(),
+      db.from("traitors_day_sessions").select("*").eq("id", sessionId).maybeSingle(),
+      db.from("traitors_day_game_state").select("*").eq("session_id", sessionId).maybeSingle(),
       db.from("traitors_day_players").select("*").eq("session_id", sessionId).order("joined_at", { ascending: true }),
       supabase.auth.getUser(),
     ]);
+
+    // A read that failed is not the same as "this game is gone" or "you were
+    // kicked". Phones treat 404/410 as final, so a database hiccup must not
+    // look like one.
+    if (sessionError || rowsError) {
+      console.error("Player state read failed:", sessionError ?? rowsError);
+      return NextResponse.json({ error: "Try again in a moment" }, { status: 503 });
+    }
 
     if (!session) {
       return NextResponse.json({ error: "Game not found" }, { status: 404 });
@@ -208,6 +217,7 @@ export async function GET(req: Request) {
       phase,
       round: gs?.round_number ?? 1,
       gameLength: session.game_length === "weekend" ? "weekend" : "day",
+      mode: gameMode(session),
       paused: !!session.missions_paused,
       players: players.map((p) => ({
         id: p.id,
