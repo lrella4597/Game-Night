@@ -1,0 +1,50 @@
+# Cloud build for the iPhone app, so it can be built and sent to TestFlight
+# without a Mac. Set up in codemagic.io (see APP-STORE-HANDOFF.md, step 7).
+#
+# Codemagic needs, in its UI:
+#   - Teams → Integrations → Developer Portal: an App Store Connect API key,
+#     saved under the name "App Store Connect" (used below)
+#   - An environment variable group "ios_signing" with CERTIFICATE_PRIVATE_KEY
+#     (see Codemagic's "automatic code signing" docs)
+#
+# Not run yet: the first build may need a fix. Send the build log to Claude.
+
+workflows:
+  ios-testflight:
+    name: iPhone app → TestFlight
+    max_build_duration: 60
+    integrations:
+      app_store_connect: App Store Connect
+    environment:
+      groups:
+        - ios_signing
+      vars:
+        BUNDLE_ID: com.gamenightapp.traitors
+      node: 24
+      xcode: latest
+    triggering:
+      # Only when started by hand. Website changes don't need a new app build.
+      events: []
+    scripts:
+      - name: Install
+        script: npm ci
+      - name: Copy the app config into the iOS project
+        script: npx cap sync ios
+      - name: Signing
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
+      - name: Build
+        script: |
+          xcode-project build-ipa \
+            --project ios/App/App.xcodeproj \
+            --scheme App \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
