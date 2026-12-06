@@ -494,7 +494,7 @@ export default function TraitorsDayPlayerPage() {
   // Notification prompt, shown in every phase until handled, so players who
   // rejoin mid-game still get asked.
   const pushPrompt = pushPromptDismissed || pushSubscribed || pushPermission === "denied" ? null : pushNeedsInstall ? (
-    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#16161B]/95 p-4 shadow-2xl backdrop-blur-xl">
+    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#221A13]/95 p-4 shadow-2xl backdrop-blur-xl">
       <div className="flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8C67A]/15 text-[#E8C67A]">
           <Icon name="plus" className="h-4 w-4" />
@@ -512,7 +512,7 @@ export default function TraitorsDayPlayerPage() {
       </div>
     </div>
   ) : pushSupported ? (
-    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#16161B]/95 p-4 shadow-2xl backdrop-blur-xl">
+    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-white/10 bg-[#221A13]/95 p-4 shadow-2xl backdrop-blur-xl">
       <div className="flex items-center gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8C67A]/15 text-[#E8C67A]">
           <Icon name="bell" className="h-4 w-4" />

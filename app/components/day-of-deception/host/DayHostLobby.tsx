@@ -220,7 +220,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
           <div className="mt-8 flex flex-col items-center gap-6 sm:flex-row lg:items-center">
             {joinUrl && (
               <div className="rounded-3xl bg-white p-4 shadow-[0_20px_60px_-20px_rgba(232,198,122,0.35)]">
-                <QRCodeSVG value={joinUrl} size={176} fgColor="#0A0A0D" bgColor="#ffffff" level="M" />
+                <QRCodeSVG value={joinUrl} size={176} fgColor="#17120D" bgColor="#ffffff" level="M" />
               </div>
             )}
             <div className="text-center sm:text-left">
@@ -474,7 +474,7 @@ export default function DayHostLobby({ sessionId, players, joinCode, config, onS
       )}
 
       {/* Start bar */}
-      <div className="sticky bottom-0 z-20 -mx-5 mt-12 border-t border-white/[0.06] bg-[#0A0A0D]/85 px-5 py-4 backdrop-blur-xl md:-mx-8 md:px-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 z-20 -mx-5 mt-12 border-t border-white/[0.06] bg-[#17120D]/85 px-5 py-4 backdrop-blur-xl md:-mx-8 md:px-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-white/45">
             {startError ? (

@@ -562,7 +562,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
     <>
       <button
         onClick={() => setOpen(true)}
-        className="fixed right-4 top-[calc(7rem+env(safe-area-inset-top))] z-40 flex items-center gap-1.5 rounded-full border border-[#E8C67A]/40 bg-[#16161B]/90 px-3.5 py-2 text-sm font-semibold text-[#E8C67A] shadow-lg backdrop-blur"
+        className="fixed right-4 top-[calc(7rem+env(safe-area-inset-top))] z-40 flex items-center gap-1.5 rounded-full border border-[#E8C67A]/40 bg-[#221A13]/90 px-3.5 py-2 text-sm font-semibold text-[#E8C67A] shadow-lg backdrop-blur"
       >
         <Icon name="flag" className="h-4 w-4" />
         Host
@@ -571,7 +571,7 @@ export default function HostPanel({ sessionId, broadcast, mode, myPlayerId }: Ho
         <div className="fixed inset-0 z-50 flex items-end bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)}>
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl border-t border-white/10 bg-[#111114] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3"
+            className="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl border-t border-white/10 bg-[#221A13] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3"
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/15" />
             <div className="mx-auto max-w-md">

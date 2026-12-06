@@ -127,7 +127,7 @@ export default function DayPlayerSecrets(props: Props) {
 
       {open && (
         <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-[#0A0A0D]"
+          className="fixed inset-0 z-50 overflow-y-auto bg-[#17120D]"
           onPointerDown={() => setTouched((n) => n + 1)}
         >
           <div className="mx-auto max-w-md px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">

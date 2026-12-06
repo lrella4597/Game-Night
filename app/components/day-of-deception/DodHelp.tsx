@@ -61,13 +61,13 @@ export default function DodHelp({
       <button
         onClick={() => setView("rules")}
         aria-label="How to play"
-        className="fixed right-4 top-[calc(4.25rem+env(safe-area-inset-top))] z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#0A0A0D]/70 text-sm font-semibold text-white/60 backdrop-blur transition-colors hover:text-white"
+        className="fixed right-4 top-[calc(4.25rem+env(safe-area-inset-top))] z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#17120D]/70 text-sm font-semibold text-white/60 backdrop-blur transition-colors hover:text-white"
       >
         ?
       </button>
 
       {view === "intro" && card && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-[#0A0A0D]">
+        <div className="fixed inset-0 z-50 flex flex-col bg-[#17120D]">
           <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
             <div className="flex items-center justify-between">
               <div className="flex gap-1.5" aria-label={`Step ${step + 1} of ${intro!.length}`}>
@@ -109,7 +109,7 @@ export default function DodHelp({
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4" onClick={close}>
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[88dvh] w-full max-w-lg flex-col rounded-t-3xl border border-white/10 bg-[#121216] sm:rounded-3xl"
+            className="flex max-h-[88dvh] w-full max-w-lg flex-col rounded-t-3xl border border-white/10 bg-[#221A13] sm:rounded-3xl"
           >
             <div className="flex items-start justify-between px-6 pt-6 pb-3">
               <h2 className={`${display} text-3xl text-white`}>{title}</h2>
